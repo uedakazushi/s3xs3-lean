@@ -1,17 +1,17 @@
 # 研究方針　標準の球面の積の形式化
 
-2026-12-26 / v0.10　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
+2026-12-26 / v0.11　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
 
 ## Cloud Codex の再開点
 
-[検査と起動方法](../CLOUD.md)。Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target` は未証明。[ModelEuler](../Bridge/ModelEuler.lean) の `homology_volume_model` が正則体積形式をもつ単連結コンパクト複素三次元多様体を与える。[SurgeryModel](../Bridge/SurgeryModel.lean) の `Six.surgery` で、実座標に移したこの多様体から一回の枠付き手術で滑らかな単連結整数ホモロジー六次元球面を構成した。再開時は次を実行する。
+[検査と起動方法](../CLOUD.md)。`S3xS3.exists_k_trivial : S3xS3.Target` は未証明。[SurgeryModel](../Bridge/SurgeryModel.lean) の `Six.surgery` でモデルから滑らかな単連結整数ホモロジー六次元球面を得た。[InverseSurgery](../Bridge/InverseSurgery.lean) の `Surgery.inverse_surgery` は、この球面と標準球面の微分同相から元のモデルと標準積の微分同相を構成する。各定理はビルドと `leanchecker` 再検査済み。残る入力は手術後の球面の標準性。
 
 ```sh
-bash scripts/cloud.sh bridge build SurgeryModel
-bash scripts/cloud.sh bridge env leanchecker -v HandlePair LocalDual SurgeryDual SurgeryModel
+bash scripts/cloud.sh bridge build SphereSixComplex.Prerequisites.Topology.Sphere.Recognition
+bash scripts/cloud.sh bridge build SurgeryModel InverseSurgery
 ```
 
-次は [ノート](NOTES.md) の「微分同相への最後の手術」。上流の `SphereSixComplex.Prerequisites.Topology.Sphere.Recognition` をビルドし `SmoothSixSphere.nonempty_diffeomorph` を手術後の多様体に使う。並行する数学的課題は標準球面上の二次元球面の管状座標の調整と、補集合の微分同相を三次元球面まで延ばす逆手術の明示式。これが [SurgeryModel](../Bridge/SurgeryModel.lean) の `Six.target_of_real_product` に残る入力を与える。
+[上流の判定定理](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean) `SmoothSixSphere.nonempty_diffeomorph` を Bridge/Final.lean で適用する。結果を逆手術に渡し、`Six.product_of_real`、`Six.exists_six`、`Six.target` と結ぶ。最後に `bash scripts/cloud.sh finish`、[独立に展開した命題との同値](../S3xS3/Comparison.lean) による照合、証明全体の依存公理の監査を行う。
 
 ## 固有の目標と判定基準
 
@@ -23,7 +23,7 @@ bash scripts/cloud.sh bridge env leanchecker -v HandlePair LocalDual SurgeryDual
 - Schütt–Top の有理関数を重み付きの二変数被覆に拡張した。二生成元の同時共役を証明し、標識付きの座標、上半平面での平方根と原始関数、24枚の代表行列と射影的安定化群を Lean で得た。種数零の別実装は不要。尖点展開、原始関数の周回、最大値原理から非実周期と上半平面上の族までを構成した。六周回が所定の整数行列で作用すること、底の被覆、商への降下、射影の固有性、正則体積形式と尖点での周期の分離を証明した。
 - 穿孔円板上の周期表示を接続し、幅一の五端、幅19の二枚の座標と平滑点の貼り替えまで構成した。閉包による貼り合わせ、Hausdorff 性、コンパクト性、三形式の延長は検証済み。
 - 単連結性は普遍被覆への切断を構成して確認した。任意のアーベル群を係数とする辺の方程式を使い、格子の交換子の消滅と八円板での同時整合性から整数第二ホモロジーの消滅を示した。通常部分の凸切断と各層の周期方向の開被覆から Euler 数零を示し、第三ホモロジーの基底二元と連続な球面代表を得た。
-- 第一基底元を枠付き三次元球面で表し、手術後の空間の単連結性と整数ホモロジーを証明した。仕上げは上流の六次元球面の判定と逆手術の同一視。一般の六次元分類を再構築する前に既存宣言の仮定充足を試す。最後に全ビルドと目標の型・公理を監査する。
+- 第一基底元を枠付き三次元球面で表し、手術後の空間の単連結性と整数ホモロジーを証明した。逆手術の同一視は標準球面への微分同相を入力として証明した。上流の六次元球面の判定を接続し、上記の検査を行う。
 
 ## 一般原則と保存許可
 

@@ -1,6 +1,6 @@
 # 正則体積形式の形式化　数学と実装の対応
 
-2026-12-26 / v0.10　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
+2026-12-26 / v0.11　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
 
 ## 目標を固定する
 
@@ -141,19 +141,20 @@ $$
 
 ## 微分同相への最後の手術
 
-一般の六次元分類は使わず、原始的な三次元球面一本を手術する。以下の名前は上記固定版の [HopfProblem](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem)、[NoExoticSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere)、[SmoothSixDPoincare](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/SmoothSixDPoincare) 内にある。単連結な整数ホモロジー六次元球面の構成まで検証した。
+一般の六次元分類は使わず、原始的な三次元球面一本を手術する。以下の名前は上記固定版の [HopfProblem](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem)、[NoExoticSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere)、[SmoothSixDPoincare](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/SmoothSixDPoincare) 内にある。単連結な整数ホモロジー六次元球面の構成、および標準球面との微分同相を入力とする逆手術まで検証した。
 
 1. [MiddleSphere](../Bridge/MiddleSphere.lean) の `Six.piTwo`、`Six.primitive_sphere` は第二・第三 Hurewicz 同型と `SmoothCube.integralClassRepresentative` による。[InternalNormal](../Bridge/InternalNormal.lean) の `Surgery.retraction` を `TripleParameters.exists_embedded_sphere_representative` に渡す。上流の `FramedRepresentative.exists_framed_face_of_embedding` は周囲の法束全体の枠を要求する。ここでは二つの接空間への射影の差から内部法枠を作り、`exists_embedded_internalSphereTube` へ直接渡す。[FramedTube](../Bridge/FramedTube.lean) と [PrimitiveFace](../Bridge/PrimitiveFace.lean) がこの方法で原始類の枠付き埋め込みを与える。
 2. [HandlePair](../Bridge/HandlePair.lean) の鍵は二つの完全列で同じ `SurgeryPairBody.Space` を使えること。交叉写像の計算が不要になる。[SurgeryDual](../Bridge/SurgeryDual.lean) で新側の接続写像の非消滅を双対性から得た。第二ホモロジーに捩れが残らないことには、第四コホモロジーを計算する際、低い全次数の自由性を要求すると循環する。[LocalDual](../Bridge/LocalDual.lean) の `cohomology_succ` は直前の次数だけの自由性を使う。[SurgeryModel](../Bridge/SurgeryModel.lean) の `Six.surgery` が実座標の選択から滑らかな手術と単連結性・全次数の整数ホモロジーまでを与える。証明は原稿の「原始類に沿う手術」。
-3. **未完の逆手術**。上流の `SphereSixComplex.SmoothSixSphere.nonempty_diffeomorph` を手術後の $Y$ に使う。ベルト球面を標準の二次元球面に移すには零ホモトピーと `TwoSpherePerturbation.exists_native_isotopy_of_two_sphere_homotopy` を使う。`OrthogonalSecondHomotopy.rankFour_nullhomotopic` と直交化により法微分の差を定数まで縮める。中心上で局所微分同相となる一径数族の芽は、近い二時刻の間だけなら一方の局所逆と滑らかな切断関数による時刻変更で大域化できると見込む。コンパクト性で一様な近傍を選び、区間の連結性でつなぐ。
-4. **座標の候補**。線形同型 $L:\mathbb R^4\times\mathbb R^3\to\mathbb R^7$ に対し $[u,v]=L(u,v)/\|L(u,v)\|$ と書く。ベルト近傍は $[u,t]$、補集合は $[s,w]$（$s\in S^3,t\in S^2$）。`FramedSurgery.SmoothBoundaryData.beltComplementDiffeomorph` による重なりは旧座標 $(s,v)$ に対し $u=\|v\|s,t=v/\|v\|$、従って $w=v/\|v\|^2$。第二因子で二倍して逆立体射影を取るとこれは反対極からの滑らかな座標になる。定数の枠変更は $L$ に含められる。
+3. [EmbeddedBelt](../Bridge/EmbeddedBelt.lean) で $S^6$ 上のベルト球面と標準の二次元球面のホモトピーを得る。[InverseSurgery](../Bridge/InverseSurgery.lean) の `Surgery.inverse_surgery` では、これを上流の `TwoSpherePerturbation.exists_native_isotopy_of_two_sphere_homotopy` に渡す。芯上で一致しても、その近傍の微分同相はまだ決まらない。[SurgeryBelt](../Bridge/SurgeryBelt.lean) と [StraightCoordinates](../Bridge/StraightCoordinates.lean) が必要な一様半径までの一致を与える。
+4. [AmbientGerm](../Bridge/AmbientGerm.lean) の `deform` は近い二時刻の間で局所逆と滑らかな切断関数による時刻変更を使い、コンパクト性と区間の連結性でつなぐ。[TubeLinearization](../Bridge/TubeLinearization.lean) で法微分まで変形し、[BeltFrame](../Bridge/BeltFrame.lean) で `OrthogonalSecondHomotopy.rankFour_nullhomotopic` と直交化により定数まで縮める。
+5. [BeltCoordinates](../Bridge/BeltCoordinates.lean) と [AlignedSurgery](../Bridge/AlignedSurgery.lean) で、上流の `FramedSurgery.SmoothBoundaryData.oldPartial_target` により補集合を同一視し、得られた写像を芯まで両方向に延長する。第二因子の逆立体射影に入れるベクトルは mathlib の規格で二倍する。座標と重なりの式は原稿の「逆手術と標準積」。
 
 ## 実装順と終了条件
 
-問題文を変更する時は滑らかな両立性と正則三形式の意味を独立に照合する。未証明の入力は明示的な仮定として保持する。
+問題文を固定し、[Comparison](../S3xS3/Comparison.lean) で滑らかな両立性と正則三形式の意味を独立に照合する。標準積上の恒等写像の両方向の滑らかさを各々要求する。逆写像の恒等性は元の微分同相の点ごとの等式と右逆性から従う。未証明の入力は明示的な仮定として保持する。
 
 1. 直下と Bridge を独立に再ビルドし、[検証手順](../README.md) の主要な宣言を調べる。一般の分類や束のライブラリを新設せず、個々の上流の仮定を照合する。
-2. 三次元球面の枠付き手術後のホモロジー計算まで完了した。次に標準 $S^6$ 上の逆手術を接続する。
+2. 手術後の多様体に上流の [SmoothSixSphere.nonempty_diffeomorph](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean) を適用する。結果を逆手術に渡し、実座標の変更を合成する。
 3. 底の標識には [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の多項式と上流のモジュラー関数を採用し、上記の同時共役まで確認した。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) との幅の照合には依存しない。
 4. 十角形から正則体積形式をもつコンパクト三次元多様体まで、標識から整数位相まで、微分同相の認識までの三部分を独立にビルドする。途中で未解決の入力を構造体のフィールドや定理の仮定として公開する。仮定を全て構成できた時だけ存在定理とする。
 5. 固定した `lean-toolchain` と `lake-manifest.json` で `lake exe cache get`、`lake build`、最終定理の `#print axioms` を確認する。[上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) に従い、証明の依存全体を監査する。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。`sorryAx`、独自公理、`native_decide`、解答側から未証明の問題文への依存を除き、固定した問題文と最終定理の型も別に照合する。Lean の実行結果と、使用した参考実装の著者による検証報告は分けて記す。

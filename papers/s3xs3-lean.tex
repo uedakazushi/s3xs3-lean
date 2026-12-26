@@ -32,7 +32,7 @@
 \title{六つの放物変換と正則体積形式\\
 \large 三次元球面の積に対する Lean 形式化の部分結果}
 \author{}
-\date{2026年12月26日\quad v0.10\quad 研究草稿}
+\date{2026年12月26日\quad v0.11\quad 研究草稿}
 \begin{document}
 \maketitle
 
@@ -53,7 +53,8 @@ Schütt--Top の多項式を二変数の不分岐被覆に拡張して，
 各端の周期表示から Euler 数零を証明し，第三ホモロジーの整数基底二元を得た．
 原始類一つを枠付き三次元球面として実現し，これに沿う手術で
 単連結な滑らかな整数ホモロジー六次元球面を得た．
-標準の積への微分同相は未証明である．
+手術の結果が標準球面に微分同相であるという仮定の下で，
+逆手術により元の多様体の標準積への微分同相を構成した．
 \end{abstract}
 
 \section{問題と既存の形式化}
@@ -75,6 +76,8 @@ $K_X\simeq\mathcal O_X$ と $b_2=0,b_3=2$ を同時に要求する．
 使い，各層を付け加えたときの Euler 数の変化を求める．
 第\ref{sec:surgery}節では\cite{handles}の滑らかな埋め込みと手術を用い，
 共通のハンドル体に付随する二つの完全列と双対性から手術後の整数群を求める．
+第\ref{sec:inverse}節では\cite{isotopy}の二次元球面のイソトピー定理と
+直交群の計算を用い，管状座標の芽を揃えて逆手術の写像を与える．
 
 \begin{proposition}
 目標命題は，次のデータの存在と同値である．複素解析アトラスをもつ
@@ -1186,10 +1189,139 @@ $H_2(Y)\simeq H^4(Y)=0$．次数 $0,5,6$ は連結性と双対性，
 直前のホモロジーが自由な場合に\cite{handles}の境界の分裂を
 \cite{six}の Kronecker 写像の単射性に接続する．
 \code{SurgeryDual} と \code{SurgeryModel} の \code{Six.surgery}
-で定理の結論を得た．$Y$ と標準球面の滑らかな同一視を逆手術に
-適用し，元の多様体を標準積と同一視する段階は未完である．
+で定理の結論を得た．
 
-\begin{thebibliography}{9}
+\section{逆手術と標準積}\label{sec:inverse}
+$S^n$ を $\mathbb R^{n+1}$ の単位球面と書く．
+手術後の境界と標準球面の間に微分同相を一つ与えたときの
+逆手術を調べる．
+
+\begin{proposition}\label{prop:inverse}
+六次元多様体 $M$ の枠付き三次元球面に沿う上記の手術で得た滑らかな
+境界 $Y$ が標準 $S^6$ と微分同相なら，$M$ は標準 $S^3\times S^3$ と
+微分同相である．
+\end{proposition}
+
+まず，管状近傍の調整に使う事実を証明する．コンパクト集合 $K$ に沿って
+二つの写像が同じ芽をもつとは，$K$ の各点の近傍で一致することをいう．
+
+\begin{lemma}\label{lem:germ}
+$X,Y$ を同じ有限次元の滑らかな境界のない多様体，$Y$ をコンパクト，
+$K\subset X$ をコンパクトとする．$p(t,x)$ は $[0,1]\times K$
+の開近傍で滑らかで，各 $p_t=p(t,\cdot)$ は $K$ 上で単射，
+$K$ の各点で局所微分同相とする．このとき $Y$ の微分同相 $D$ が存在し，
+$D\circ p_0$ と $p_1$ は $K$ に沿って同じ芽をもつ．
+\end{lemma}
+\begin{proof}
+$t=s$ を固定する．$p_s$ が $K$ の近くで単射となるよう開近傍を縮め，
+逆写像が滑らかな部分微分同相 $\Phi:U\to V$ を取る．
+ここでコンパクト集合上の単射と各点の近くの単射から
+近傍全体の単射を得る部分には\cite{germs}を用いる．
+さらに $p$ が $\{s\}\times U$ の各点の近くで滑らかとなるようにする．
+$\Phi(K)$ の近くで $1$，$Y\setminus V$ の近くで $0$ となる
+滑らかな関数 $\beta:Y\to[0,1]$ を取り，
+\[
+ H(t,y)=
+ \begin{cases}
+  p(s+\beta(y)(t-s),\Phi^{-1}(y)),& y\in V,\\
+  y,&y\notin V
+ \end{cases}
+\]
+と置く．$H$ は $\{s\}\times Y$ の近くで滑らかで $H(s,y)=y$ である．
+写像 $(t,y)\mapsto(t,H(t,y))$ の微分はこの切片上で対角成分が
+恒等写像の三角行列である．従って再びコンパクト集合の近くで
+部分微分同相となる．定義域と像はともに $\{s\}\times Y$ を含み，
+$Y$ がコンパクトなので共通の開区間 $J\ni s$ に対して
+$J\times Y$ を含む．第一座標を保つから $t\in J$ の各切片で
+$H_t$ は $Y$ の微分同相である．$\beta=1$ の範囲で
+$H_t\circ p_s=p_t$ が従う．このように微分同相で移り合う芽の関係は
+同値関係であり，同値類の逆像は区間内で開である．連結性から結論を得る．
+\end{proof}
+
+\code{RegularGerm} の \code{normal_iff} は切片を固定する写像の
+全微分の単射性と法方向の微分の単射性の同値を与える．
+切片の議論が \code{CompactSlices}，時刻の変更と区間上の議論が
+\code{AmbientGerm} の \code{deform} である．
+
+\begin{proof}[命題\ref{prop:inverse}の証明]
+線形同型 $L:\mathbb R^4\times\mathbb R^3\to\mathbb R^7$ に対し，
+$(u,v)\ne 0$ のとき
+\[
+ [u,v]_L=\frac{L(u,v)}{\|L(u,v)\|}
+\]
+と置く．写像 $j_L(u,t)=[u,t]_L$，$u\in\mathbb R^4,t\in S^2$
+は $L^{-1}p=(a,b)$ の第二成分が非零の範囲の座標である．
+逆は $(a/\|b\|,b/\|b\|)$ である．両因子の役割を替えて，
+$[s,w]_L$，$s\in S^3,w\in\mathbb R^3$ は $a\ne0$ の範囲の
+座標となる．これは $j_L(0,S^2)$ の補集合全体である．
+
+$Y\simeq S^6$ の下で，手術で入れた $D^4\times S^2$ の内部座標を
+$\Phi(u,t)$ とする．ベルト球面 $\Phi(0,t)$ と $j_L(0,t)$ は
+ともに滑らかな埋め込みである．$S^6$ の単連結性と $H_2(S^6)=0$ から
+第二 Hurewicz 同型を使うと $\pi_2(S^6)=0$ である．従ってこの二写像は
+それぞれ定数写像にホモトピックで，互いにもホモトピックである．
+\cite{isotopy}の二次元球面のイソトピー定理を使う．その仮定は
+標的の次元が五より大きいこと，コンパクトな滑らかな標的の
+Euclid 空間への埋め込みと管状レトラクション，および二写像の
+滑らかさ，単射性，微分の単射性とこのホモトピーである．
+得られる微分同相を合成すれば，すべての $t$ で
+$\Phi(0,t)=j_L(0,t)$ としてよい．
+
+次に $f=j_L^{-1}\Phi=(f_1,f_2)$ の $\{0\}\times S^2$ に沿う芽を取る．
+$A(t)=D_u f_1(0,t)$ は滑らかな可逆行列の族である．実際，
+$f(0,t)=(0,t)$ なので全微分の右上のブロックは零，右下は恒等である．
+$\rho(v)=v/\|v\|$ と書くと，$0\leq a\leq1$ に対する
+\[
+ (u,t)\longmapsto
+ \bigl(f_1(u,t)+a(A(t)u-f_1(u,t)),\
+       \rho(f_2(u,t)+a(t-f_2(u,t)))\bigr)
+\]
+は中心の近くで滑らかである．中心上で $\rho$ の引数は $t$ に等しく，
+全微分の対角ブロックは $A(t)$ と恒等だから，すべて局所微分同相となる．
+$j_L$ を合成して補題\ref{lem:germ}を使えば，球面の微分同相を施して
+$\Phi$ を中心の近くで $j_L(A(t)u,t)$ にできる．
+
+\cite{isotopy}の直交化と階数四の直交群についての零ホモトピーから，
+$A:S^2\to\operatorname{GL}_4(\mathbb R)$ はある定数 $B$ に連続変形できる．
+可逆行列全体は開なので，両端を固定して変形を平滑化できる．
+その族 $A_a(t)$ に対し $j_L(A_a(t)u,t)$ に再び補題を用い，
+最後に $L$ を $L\circ(B\times\mathrm{id})$ に替える．
+$S^2$ のコンパクト性により，一様な正の半径の範囲で
+$\Phi(u,t)=[u,t]_L$ が成立する．
+
+元の芯の補集合 $M\setminus g(S^3)$ は，手術の旧側の開座標により
+ベルト球面の補集合と微分同相である．この同一視に続けて
+$[s,w]_L\mapsto(s,P(w))$ を用いる．ここで $P(w)$ は
+$S^3$ の一点 $N$ からの立体射影の逆に $2w$ を入れたものとする．
+mathlib の規格で，ある線形等長写像 $U:\mathbb R^3\to N^\perp$ により
+\[
+ P(w)=\frac{2Uw+(\|w\|^2-1)N}{1+\|w\|^2}.
+\]
+従って像は $S^3\times(S^3\setminus\{N\})$ であり，
+$Q(v)=-P(-v)$ とすると $Q(0)=N$，
+$P(v/\|v\|^2)=Q(v)$ が $v\ne0$ で成立する．
+旧側の貼り付け座標 $(s,v)$ と新側の座標の重なりでは，$v$ が十分小さく
+非零ならば
+\[
+ \left[\|v\|s,\frac{v}{\|v\|}\right]_L
+   =\left[s,\frac{v}{\|v\|^2}\right]_L .
+\]
+従って写像はこの座標で $(s,Q(v))$ であり，$v=0$ にまで滑らかに
+延びる．逆も $Q$ の逆座標で滑らかに延び，所要の微分同相を得る．
+\end{proof}
+
+球面の座標と重なりは \code{RadialPatch}，\code{StereoPatch}，
+\code{BeltCoordinates}，芯を越える両方向の写像は
+\code{AlignedSurgery} にある．法微分の調整は \code{BeltFrame}，
+\code{TubeGerm}，\code{TubeLinearization}，一様半径は
+\code{StraightCoordinates} が扱う．\code{EmbeddedBelt} と
+\code{SurgeryBelt} で実際の二つの埋め込みと対応させ，
+\code{InverseSurgery} の \code{inverse_surgery} で結論を得る．
+
+残るのは構成した $Y$ への六次元球面の判定定理の適用と，
+正則体積形式を標準積へ移す定理との接続である．
+
+\begin{thebibliography}{99}
 \bibitem{volume} 『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』，
 研究草稿，定理1.1，§§2--6．
 \href{https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex}{reids-fantasy, volume-sphere.tex}.
@@ -1212,8 +1344,16 @@ SphereSixComplex, ModularJ, ModularForms, Hurewicz, ComplexThreefoldHomology.
 \code{DegreeCollapseEmbeddedSphereRepresentative},
 \code{EmbeddedInternalSphereTube}, \code{FramedSurgerySmoothBoundary},
 \code{FramedSurgeryBoundaryPair}, \code{DegreeCollapseSurgeryPairHomology},
-\code{DegreeCollapseSurgeryPairConnectivity},
+\code{DegreeCollapseSurgeryPairConnectivity},\newline
 \code{SingularCohomologyFreeEvaluationLocal}.
+\bibitem{germs} \href{https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia}{deancureton/lean-proofs, Wikipedia},
+\code{CompactLocalDiffeomorph}, \code{ManifoldLocalInverse},
+\code{ManifoldParameterFDeriv}, \code{SphereRadialRetraction},
+\code{SphereCompactificationChart}, \code{FramedSurgeryBeltComplement}.
+\bibitem{isotopy} \href{https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia}{deancureton/lean-proofs, Wikipedia},
+\code{DegreeCollapseTwoSphereHomotopyIsotopy}, \code{GLDeformation},
+\code{OrthogonalSecondHomotopy}, \code{SmoothHomotopyCollars},
+\code{SmoothConnectingCurve}.
 \bibitem{dg} \href{https://github.com/deancureton/differential-geometry/blob/67e3631e3b8f532a31ac2375b2d50a4369044eec/DifferentialGeometry/External/CanonicalTopology/Topology/Homology/ManifoldCompactHomology.lean}{deancureton/differential-geometry},
 \code{ManifoldCompactHomology}, \code{RelativeEmpty}.
 \bibitem{st} M.~Schütt and J.~Top,

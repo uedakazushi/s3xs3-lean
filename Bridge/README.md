@@ -1,10 +1,10 @@
 # 正則体積形式の標準積への移送
 
-2026-12-26 / v0.10
+2026-12-26 / v0.11
 
 [研究方針](../research/PLAN.md)・[目標命題](../S3xS3/Statement.lean)・[移送](Transport.lean)
 
-`S3xS3.target_of_diffeomorph` は、複素三次元多様体 $X$ と正則標準束の自明性、実微分同相 $X\to S^3\times S^3$ を入力として、固定した積上の `S3xS3.Target` を得る条件付き補題。`S3xS3.target_iff_exists_model` により、この入力の存在と目標が同値である。[CompactModel](CompactModel.lean) で $X$ と三形式を構成し、[SimplyConnected](SimplyConnected.lean) で単連結性を示した。標準積への微分同相が残る。
+`S3xS3.target_of_diffeomorph` は、複素三次元多様体 $X$ と正則標準束の自明性、実微分同相 $X\to S^3\times S^3$ を入力として、固定した積上の `S3xS3.Target` を得る条件付き補題。`S3xS3.target_iff_exists_model` により、この入力の存在と目標が同値である。[CompactModel](CompactModel.lean) で $X$ と三形式を構成し、[SimplyConnected](SimplyConnected.lean) で単連結性を示した。実微分同相を得るために残る入力は、手術後の多様体と標準球面の微分同相。
 
 - 逆微分による三形式の引き戻しを定義し、全射性で非消滅を、連鎖律で逆チャートに沿う係数の一致を示す。
 - [AtlasTransport](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/ForMathlib/Geometry/Manifold/AtlasTransport.lean) の `transportChartedSpace`、`isManifold_transportChartedSpace`、`transportDiffeomorph` を使う。移したチャートの像は元のチャートの像と等しい。
@@ -24,14 +24,16 @@
 
 [PrimitiveFace](PrimitiveFace.lean) では原始類の枠付き埋め込みを構成した。[HandlePair](HandlePair.lean) は共通のハンドル体の二つの完全列を使う。[LocalDual](LocalDual.lean) は上流の鎖複体の分裂と Kronecker 写像の単射性を結ぶ。[SurgeryDual](SurgeryDual.lean) と [SurgeryModel](SurgeryModel.lean) で手術後の滑らかな単連結整数ホモロジー六次元球面を得た。
 
+[InverseSurgery](InverseSurgery.lean) の `Surgery.inverse_surgery` は手術後の多様体と標準球面の微分同相を入力に、手術前の多様体と標準積の微分同相を得る。[lean-proofs の二次元球面のイソトピー](https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem/DegreeCollapseTwoSphereHomotopyIsotopy.lean) を使い、[StraightCoordinates](StraightCoordinates.lean) でベルト近傍の座標を揃えて [AlignedSurgery](AlignedSurgery.lean) で補集合の写像を延長する。実座標には上流の `SphereSixComplex.complexToRealModel` を使う。
+
 ## 検証手順
 
 リポジトリ直下で以下を行う。GitHub と mathlib キャッシュへの接続、固定版の Lean が必要。
 
 ```sh
 bash scripts/cloud.sh setup  # 初回
-bash scripts/cloud.sh bridge build SurgeryModel
-bash scripts/cloud.sh bridge env leanchecker -v HandlePair LocalDual SurgeryDual SurgeryModel
+bash scripts/cloud.sh bridge build SurgeryModel InverseSurgery
+bash scripts/cloud.sh bridge env leanchecker -v SurgeryModel AlignedSurgery AmbientGerm StraightCoordinates InverseSurgery
 ```
 
 上流の manifest から依存版を固定し、相対依存 VanKampen のパスを新しい作業場所に合わせた。直下で共有する 9 依存のリビジョン一致を検査済み。固定版のローカル取得物を Lake の `--packages` で指定してビルドを確認した。上記の主要定理の `#print axioms` は `propext`、`Classical.choice`、`Quot.sound` のみ。外部ネットワークからの新規一括取得は未検証。
