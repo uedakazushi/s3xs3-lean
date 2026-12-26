@@ -1,6 +1,6 @@
 # 標準の三次元球面の積と正則体積形式
 
-2026-12-26 / v0.5　進行中
+2026-12-26 / v0.6　進行中
 
 [Cloud Codex での環境設定・開始文・検証](CLOUD.md)　通常の検証は `bash scripts/cloud.sh check`、無条件の存在定理の最終判定は `bash scripts/cloud.sh finish`。先に環境のセットアップを行う。
 
@@ -27,6 +27,10 @@
 | 周期の整数拡大と六端での格子・体積係数の分離 | [Normalized](Bridge/Normalized.lean)・[CuspGauge](Bridge/CuspGauge.lean)・[Periods](Bridge/Periods.lean) |
 | 楕円点を含む底の被覆、トーラス族の商と固有性 | [BaseCover](Bridge/BaseCover.lean)・[Regular](Bridge/Regular.lean) |
 | 局所同相写像からのアトラスと正則部分の正則体積形式 | [Presentation](S3xS3/Presentation.lean)・[RegularAtlas](Bridge/RegularAtlas.lean) |
+| 稠密開集合上の関係の閉包によるアトラスと体積形式 | [ChartChange](S3xS3/ChartChange.lean)・[Patch](S3xS3/Patch.lean)・[Gluing](S3xS3/Gluing.lean) |
+| 穿孔円板上の周期表示と三形式、幅一の五つの充填 | [Collar](Bridge/Collar.lean)・[CollarVolume](Bridge/CollarVolume.lean)・[NodalTransitions](Bridge/NodalTransitions.lean)・[NodalCompact](Bridge/NodalCompact.lean) |
+| 幅19の巡回商と二枚の座標、重なりとコンパクトな代表 | [WideLattice](Bridge/WideLattice.lean)・[WideCharts](Bridge/WideCharts.lean)・[WideTransitions](Bridge/WideTransitions.lean)・[WideReduction](Bridge/WideReduction.lean) |
+| 六端の充填と平滑点の貼り替え、コンパクトな複素三次元モデルと正則体積形式 | [Ends](Bridge/Ends.lean)・[Translation](Bridge/Translation.lean)・[Model](Bridge/Model.lean)・[CompactModel](Bridge/CompactModel.lean) |
 | 正則体積形式をもつモデルと実微分同相から標準積への移送 | [Transport](Bridge/Transport.lean) |
 
 ## 再現
@@ -34,17 +38,14 @@
 Lean `v4.35.0-rc3`。直下は mathlib だけに依存し、[Bridge](Bridge/) でのみ [sphere-six-complex](https://github.com/deancureton/sphere-six-complex) を読み込む。両方の manifest を固定した。elan と Git が必要。
 
 ```sh
-lake exe cache get
-lake build
-lake env lean Audit.lean
-lake env leanchecker -v S3xS3
-(cd Bridge && lake exe cache get && lake build && lake env leanchecker -v Transport Primitives Continuation MarkedCover SheetAction CuspCoordinates Marking Frames Mobius FourierRoot CuspIntegrals CuspLimits CuspMaximum Nontrivial Normalized CuspGauge BaseCover Periods Regular RegularAtlas)
+bash scripts/cloud.sh setup  # 初回
+bash scripts/cloud.sh check
 ```
 
 [Audit.lean](Audit.lean) は目標の展開と主要補題の依存公理を表示する。Bridge はビルド時に表示する。今回の検証は GitHub の固定コミットのソースを別途展開し、Lake の `--packages` でローカルパスを指定、必要な mathlib のキャッシュを取得して実行した。通常の Git による一括取得は未検証。Python 3 と SymPy による独立計算は `python3 scripts/volume_decagon.py`。Lean は出力ファイルや外部計算オラクルに依存しない。
 
 三形式は [Left to Solve, MO 438252](https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean) の定義を改変して使用した。原著者・変更点はソース冒頭、該当部分の利用条件は [Apache 2.0](third_party/Apache-2.0.txt) を参照。
 
-2026-12-26 の検査では、両ビルドと上記 35 モジュールの `leanchecker` による再検査に成功した。依存公理を表示した 129 宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
+2026-12-26 の検査では、両ビルドと56 モジュールの `leanchecker` による再検査に成功した。依存公理を表示した 208 宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
 
-日本語草稿は直下で `latexmk papers/s3xs3-lean.tex` を実行する。LuaLaTeX、LuaTeX-ja と latexmk が必要。PDF と SyncTeX は `build/` に出力する。VS Code ではリポジトリ全体を開き LaTeX Workshop を使う。
+日本語草稿は直下で `latexmk papers/s3xs3-lean.tex` を実行する。LuaLaTeX、LuaTeX-ja と latexmk が必要。PDF と SyncTeX は `build/` に出力する。VS Code ではリポジトリ全体を開き LaTeX Workshop を使う。今回の確認は設定の点検とレシピ相当のコマンドによる組版までで、VS Code の UI は未操作。

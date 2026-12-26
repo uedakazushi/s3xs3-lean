@@ -1,17 +1,17 @@
 # 研究方針　標準の球面の積の形式化
 
-2026-12-26 / v0.5　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
+2026-12-26 / v0.6　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
 
 ## Cloud Codex の再開点
 
-[検査と起動方法](../CLOUD.md)。Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target` は未証明。[RegularAtlas](../Bridge/RegularAtlas.lean) の `Six.regular_volume_atlas` は六点を除いた底の上で複素三次元多様体と零点のない正則三形式を与える。`Six.exists_six` が入力の存在を保証する。再開時は次を実行する。
+[検査と起動方法](../CLOUD.md)。Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target` は未証明。[CompactModel](../Bridge/CompactModel.lean) の `compact_volume_model` は仮定なしでコンパクトな複素三次元多様体と零点のない正則三形式を与える。`Six.target` の残る入力はこの `S.Model` から標準積への実微分同相。再開時は次を実行する。
 
 ```sh
-bash scripts/cloud.sh bridge build RegularAtlas
-bash scripts/cloud.sh bridge env lean RegularAtlas.lean
+bash scripts/cloud.sh bridge build CompactModel
+bash scripts/cloud.sh bridge env lean CompactModel.lean
 ```
 
-次は [CuspGauge](../Bridge/CuspGauge.lean) の `gauge_lattice`、`gauge_period`、`Six.at_cusp` を正則な商の `Six.uniform` に適用し、各端で穿孔円板上の重なりを同定する。幅一、幅19と平滑点の貼り替えを [Presentation](../S3xS3/Presentation.lean) に接続する。残る幾何と位相は以下の順に接続する。
+次は [Model](../Bridge/Model.lean) の `Six.core_openEmbedding`、`Six.core_dense` と充填の座標を用いて単連結性を示す。底の零切断を六端まで延長し、その持ち上げをファイバー上で延長する。幅一の消滅閉路、幅19の二切断、平滑点の貼り替えがすべての周期を消すことを証明して普遍被覆に適用する。
 
 ## 固有の目標と判定基準
 
@@ -21,7 +21,8 @@ bash scripts/cloud.sh bridge env lean RegularAtlas.lean
 
 - 目標の定義、正則体積形式の座標判定、モデルから標準積への移送を Lean で確認した。上半平面での原始関数、六周回からの周期比、標識付きトーラスの同定は無条件。整数位相の代数部分は指定した行列に対して検証済み。[ノート](NOTES.md) に依存関係と不足する主張を示す。存在定理は未完成。
 - Schütt–Top の有理関数を重み付きの二変数被覆に拡張した。二生成元の同時共役を証明し、標識付きの座標、上半平面での平方根と原始関数、24枚の代表行列と射影的安定化群を Lean で得た。種数零の別実装は不要。尖点展開、原始関数の周回、最大値原理から非実周期と上半平面上の族までを構成した。六周回が所定の整数行列で作用すること、底の被覆、商への降下、射影の固有性、正則体積形式と尖点での周期の分離を証明した。
-- 幅一の充填一つと幅19の二枚の交叉を扱う。周期の正則性と三形式の延長、Hausdorff 性・コンパクト性を示す。整数計算と特異ホモロジーの間に、ブーケの正確列、積トーラス、二切断の差を接続する。単連結性と Euler 数も証明する。
+- 穿孔円板上の周期表示を接続し、幅一の五端、幅19の二枚の座標と平滑点の貼り替えまで構成した。閉包による貼り合わせ、Hausdorff 性、コンパクト性、三形式の延長は検証済み。
+- 単連結性、整数第二ホモロジーの消滅と Euler 数の計算を進める。整数計算と特異ホモロジーの間にブーケの正確列、積トーラス、二切断の差を接続する。
 - 仕上げは原始三次元球面の手術、上流の六次元球面の判定、逆手術の同一視。一般の六次元分類を再構築する前に既存宣言の仮定充足を試す。最後に全ビルドと目標の型・公理を監査する。
 
 ## 一般原則と保存許可

@@ -1,6 +1,6 @@
 # 正則体積形式の形式化　数学と実装の対応
 
-2026-12-26 / v0.5　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
+2026-12-26 / v0.6　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
 
 ## 目標を固定する
 
@@ -98,7 +98,11 @@ $(z,w)\mapsto(z,(ct+d)^{-1}w+L_{Mt}(C_i^1)z)$
 
 ### 3　充填と貼り替え
 
-幅一は $x_k y_k=q$ の鎖の商、幅19は別稿 §4 の二種類のチャートと巡回商を使う。$f\,dt$ は各尖点の枠で $dq$ の正則単元倍なので、局所の対数体積形式の係数は中心でも零にならない。$q=xy$ で $dq\wedge dx/x=-dx\wedge dy$ をまず示し、重なりの行列式、作用の自由性、商の Hausdorff 性、閉円板の逆像のコンパクト性を個別に証明する。幅19では二つの切断の差 $e_1+jv_6$ を記録する。滑らかな点 $o$ の貼り替えは第二の持ち上げの巻き数を一にする。平行移動が体積を保つことと基本群で第二方向を消すことを同じチャートから証明する。
+[Collar](../Bridge/Collar.lean) の `Six.Disc.point` は穿孔円板上で局所格子を法とした表示を与える。[CollarVolume](../Bridge/CollarVolume.lean) が正則部分とのヤコビアンを計算する。[Patch](../S3xS3/Patch.lean) と [Gluing](../S3xS3/Gluing.lean) はこの開集合上の同値関係の閉包で貼り合わせる。節点を含む座標では対数を選ばずに重なりを記述できる。遷移の存在と局所単射性の証明は原稿「閉包による貼り合わせ」を参照。
+
+幅一は [Nodal](../Bridge/Nodal.lean) の一枚、幅19は [WideCharts](../Bridge/WideCharts.lean) の二枚の座標を使う。周期の還元によるコンパクトな代表は [NodalCompact](../Bridge/NodalCompact.lean) と [WideReduction](../Bridge/WideReduction.lean)。[Translation](../Bridge/Translation.lean) の平滑点では第二周期を対数の一周分だけ平行移動する。これらを [Model](../Bridge/Model.lean) に統合し、[CompactModel](../Bridge/CompactModel.lean) でコンパクト性と体積形式を証明した。単連結性やホモロジーはこの存在証明に仮定していない。
+
+単連結性には次の持ち上げを試す。平滑点を除いた底は $T$ 平面。零切断は六端で $x=1,y=q$ として延長できる。普遍被覆への持ち上げを選び、線形な道でファイバーに広げる。幅一の節点の近くで $x$ の周回を縮めて $v_i$ 方向の周期を消す。幅19の別成分には $X=q,Y=1$ という切断があり、差は $e_1+jv_6$ となる。平滑点の貼り替えの差が $e_2$ を与える。全ての差が消えれば稠密開集合の上で切断を得る。各座標の開部分は点の十分小さな近傍で連結なので切断を延長できる。基本群の計算に六つの基点付き周回の関係を改めて求める必要はない。
 
 ## 整数位相を小さい行列で検証する
 
@@ -132,7 +136,7 @@ $$
 問題文を変更する時は滑らかな両立性と正則三形式の意味を独立に照合する。未証明の入力は明示的な仮定として保持する。
 
 1. 直下と Bridge を独立に再ビルドし、[検証手順](../README.md) の主要な宣言を調べる。一般の分類や束のライブラリを新設せず、個々の上流の仮定を照合する。
-2. 三つの難所を小さく試す。尖点の枠を実際の充填に接続すること、幅19で二つの積トーラスの差を表すこと、標準 $S^6$ に標準逆手術を施すこと。この段階で依存版の衝突や不足する補題を確定する。
+2. 三つの難所を小さく試す。普遍被覆の切断を全空間に延長すること、幅19で二つの積トーラスの差を表すこと、標準 $S^6$ に標準逆手術を施すこと。この段階で依存版の衝突や不足する補題を確定する。
 3. 底の標識には [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の多項式と上流のモジュラー関数を採用し、上記の同時共役まで確認した。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) との幅の照合には依存しない。
 4. 十角形から正則体積形式をもつコンパクト三次元多様体まで、標識から整数位相まで、微分同相の認識までの三部分を独立にビルドする。途中で未解決の入力を構造体のフィールドや定理の仮定として公開する。仮定を全て構成できた時だけ存在定理とする。
 5. 固定した `lean-toolchain` と `lake-manifest.json` で `lake exe cache get`、`lake build`、最終定理の `#print axioms` を確認する。[上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) に従い、証明の依存全体を監査する。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。`sorryAx`、独自公理、`native_decide`、解答側から未証明の問題文への依存を除き、固定した問題文と最終定理の型も別に照合する。Lean の実行結果と、使用した参考実装の著者による検証報告は分けて記す。
