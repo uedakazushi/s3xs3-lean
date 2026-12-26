@@ -1,6 +1,6 @@
 name = "S3xS3Bridge"
 version = "0.1.0"
-defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume"]
+defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume", "NodeCoordinates"]
 
 [[require]]
 name = "s3xs3"
@@ -76,3 +76,6 @@ name = "Collar"
 
 [[lean_lib]]
 name = "CollarVolume"
+
+[[lean_lib]]
+name = "NodeCoordinates"
