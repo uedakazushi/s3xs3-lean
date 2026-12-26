@@ -1,6 +1,6 @@
 name = "S3xS3Bridge"
 version = "0.1.0"
-defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking"]
+defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames"]
 
 [[require]]
 name = "s3xs3"
@@ -31,3 +31,6 @@ name = "CuspCoordinates"
 
 [[lean_lib]]
 name = "Marking"
+
+[[lean_lib]]
+name = "Frames"
