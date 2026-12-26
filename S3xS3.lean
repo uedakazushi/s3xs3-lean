@@ -17,3 +17,4 @@ public import S3xS3.Presentation
 public import S3xS3.ChartChange
 public import S3xS3.Patch
 public import S3xS3.Gluing
+public import S3xS3.Lifts

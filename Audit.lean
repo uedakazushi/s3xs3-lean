@@ -66,3 +66,7 @@ import S3xS3
 #print axioms S3xS3.Gluing.param_local
 #print axioms S3xS3.Gluing.volume_atlas
 #print axioms S3xS3.Gluing.dense_live
+#print axioms S3xS3.Lifts.hausdorff
+#print axioms S3xS3.Lifts.deform
+#print axioms S3xS3.Lifts.radial
+#print axioms S3xS3.Gluing.lift_section
