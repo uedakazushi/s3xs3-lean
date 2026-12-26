@@ -32,7 +32,7 @@
 \title{六つの放物変換と正則体積形式\\
 \large 三次元球面の積に対する Lean 形式化の部分結果}
 \author{}
-\date{2026年12月26日\quad v0.8\quad 研究草稿}
+\date{2026年12月26日\quad v0.9\quad 研究草稿}
 \begin{document}
 \maketitle
 
@@ -49,7 +49,9 @@ Schütt--Top の多項式を二変数の不分岐被覆に拡張して，
 正則体積形式をもつコンパクト複素三次元多様体を Lean で構成した．
 普遍被覆への切断の構成により，この多様体が単連結であることを証明した．
 さらに特異二鎖を三境界で割った群に値を取るコサイクルを用い，
-整数第二ホモロジーが消えることを示した．第三ホモロジーは有限生成自由である．
+整数第二ホモロジーが消えることを示した．開集合の有限被覆と
+各端の周期表示から Euler 数零を証明し，第三ホモロジーの整数基底二元を得た．
+各基底元は連続な三次元球面で表せる．
 標準の積への微分同相は未証明である．
 \end{abstract}
 
@@ -68,6 +70,8 @@ $K_X\simeq\mathcal O_X$ と $b_2=0,b_3=2$ を同時に要求する．
 小さい特異鎖と八つの横断円板上の方程式に置き換える．
 第\ref{sec:second}節では\cite{six}の単体・切除・双対性，
 \cite{morse}の有限生成性と\cite{dg}の次元評価を利用する．
+第\ref{sec:euler}節では\cite{six}のトーラスの計算と Mayer--Vietoris 完全列を
+使い，各層を付け加えたときの Euler 数の変化を求める．
 
 \begin{proposition}
 目標命題は，次のデータの存在と同値である．複素解析アトラスをもつ
@@ -964,8 +968,164 @@ $i>6$ で成り立つ．$K=M$ の場合と，$K$ が開集合の補集合であ�
 場合の対の完全列を合わせて消滅を得る．階数は交代和から従う．
 \end{proof}
 この系は \code{ModelPoincare}，\code{ModelHtwo}，\code{ModelFinite}，
-\code{DimensionBound} で検証した．Euler 数を零とする計算と，
-標準積との微分同相の構成が残る．
+\code{DimensionBound} で検証した．
+
+\section{周期方向の切断と Euler 数}\label{sec:euler}
+
+以下で $\chi$ は通常の整数特異ホモロジーの階数の交代和である．
+開集合に対しては有限生成性も同時に証明する．
+$U,V$ が $M$ の開集合で，$U,V,U\cap V$ の各ホモロジー群が有限生成なら，
+$U\cup V$ でも有限生成であり
+\[
+ \chi(U\cup V)=\chi(U)+\chi(V)-\chi(U\cap V).
+\]
+実際，\cite{six} の開被覆に対する Mayer--Vietoris 完全列を用いる．
+低次の端では $H_0(U)\oplus H_0(V)\to H_0(U\cup V)$ の全射性，
+高次の端では前節の開集合に対する次元評価を使って列を打ち切る．
+この形を \code{EulerOpen} に実装した．
+
+\begin{lemma}\label{lem:periodic-stratum}
+$P'$ を $\chi(P')=0$ である $M$ の開集合，$Y$ を有限次元実ベクトル空間とする．
+写像 $b:Y\to M$ の同一視がある実線形単射
+$v:\mathbb R^n\to Y$ によって
+\[
+ b(x)=b(y)\quad\Longleftrightarrow\quad y-x\in v(\Z^n)
+\]
+と書けるとし，$n>0$ とする．また $d=1$ または $2$ として，
+$Y\times\C^d$ の零切断の開近傍から $M$ への局所同相写像 $f$ で
+\[
+ f(y,0)=b(y),\qquad f(y,t)\in P'\ \Longleftrightarrow\ t\ne0
+\]
+を満たすものがあるとする．このとき $P'\cup b(Y)$ は開で Euler 数零である．
+\end{lemma}
+
+\begin{proof}
+まず $V\subset Y$ を空でない凸開集合とし，$b$ が $V$ 上単射とする．
+この制限は埋め込みである．実際，$V$ の開部分集合上の零切断を
+定義域の開集合に太らせ，$f$ による開像と $M\setminus P'$ の交わりを取れば，
+ちょうどその部分集合の $b$ による像となる．
+
+$M$ に適合する距離を取り，$V$ 上で $f$ の単射な近傍を選ぶ．
+点 $(y,t)$ について，ある $r>0$ があり，
+$\|t\|<r$，$\operatorname{dist}(f(y,t),b(y))<r$ で，かつ
+\[
+ (b|_V)^{-1}(B(b(y),2r))\times B(0,r)
+\]
+上で $f$ が単射という条件を考える．この条件を満たす点全体は
+零切断の近傍である．実際，各 $(y,0)$ の単射な積近傍に対し，
+底の因子に $B(b(y),3r)$ の逆像が入るように $r$ を小さくすればよい．
+条件を満たす二点の像が一致すると，二つの中心間の距離は二つの半径の和より小さい．
+大きい方の半径に対応する単射性が使え，二点は一致する．
+
+各 $y$ に対してこの近傍かつ $f$ の定義域に入る開球の正の半径は凸集合をなし，
+局所的に正の定数を選べる．従って一の分割で連続な半径を選べる．
+単位球と全空間の同相および半径による拡大を使うと，零切断を保ったまま
+$V\times\C^d$ 全体をパラメータとする開埋め込みを得る．
+その像の Euler 数は $1$，$P'$ との交わりの Euler 数は $0$ である．
+後者は $V\times(\C^d\setminus\{0\})$ の計算であり，$d=1$ なら円，
+$d=2$ なら二つの座標の非零集合と交わりがそれぞれ円，円，二次元トーラス
+のホモトピー型をもつことから従う．従って $\chi(P'\cup b(V))=1$ となる．
+
+次に $v$ の実線形左逆を一つ取り，その各成分を周期座標とする．
+一部の座標を長さ $1$ 以下の開区間に制限し，残りは自由とする．
+この凸開集合 $V$ は空でなく，自由な座標がなければ上の単射の場合になる．
+自由な座標が一つ以上あれば，その一つを
+$(-1/8,5/8)$ と $(3/8,9/8)$ に制限した二つの像で $b(V)$ を覆える．
+他の制限を保ったまま，その座標だけを整数平行移動できるからである．
+二つの像の交わりは $(-1/8,1/8)$ と $(3/8,5/8)$ の制限から来る二つの像の
+非交和である．実際，両区間の代表の差であり得る整数は $0,1$ だけである．
+各像に $P'$ を加えて帰納法を適用する．四つの開集合の Euler 数は
+同じ値 $c$ であり，後二者の交わりは $P'$ なので，前二者の交わりは
+Euler 数 $2c$ をもつ．従って求める値は $c+c-2c=0$ となる．
+\end{proof}
+
+半径の選択は \code{ShrinkTube}，単射の場合の計算は \code{EulerTube}，
+周期方向の帰納法は \code{PeriodCuts} にある．層のコンパクト性や
+全体で一定の管半径を仮定していない．
+
+\begin{theorem}
+構成した $M$ について $\chi(M)=0$，$H_3(M;\Z)\simeq\Z^2$ である．
+\end{theorem}
+\begin{proof}
+まず定理\ref{simply}の証明の通常部分 $P$ は有限個の点を除いた複素平面上の
+四次元実トーラス束である．凸開集合上では底の被覆を持ち上げ，
+周期の実線形座標により積に自明化するので Euler 数は零である．
+平面から一点を除くにはその点を通る水平・垂直線の四つの開半平面を使う．
+これを各点で行えば有限個の凸開集合で覆え，有限交わりも凸である．
+加法性から $\chi(P)=0$ が従う．この部分は \code{PlaneCuts} と
+\code{CoreEuler} にある．
+
+七つの端は底の値が異なるため互いに交わらない．
+平滑点のファイバーでは対数平行移動を両側から打ち消せるので，
+零での格子は元の四周期である．逆に格子で一致する二点は
+貼り替え前のチャート変換を通じて穿孔部から近づける．
+従って補題\ref{lem:periodic-stratum}が $n=4,d=1$ で使える．
+
+幅一ではまず $(E(w),0,z)$ で表される層を加える．
+もう一方の軸上の $(0,u,z)$ は $u\ne0$ なら $(1/u,0,z)$ に移る．
+第二座標が零の代表同士では，幅一の極限式のうち $l=0$ のみが可能である．
+従って $(z,w)$ の差はちょうど
+\[
+ (m+n\tau,\,j+nV(0)),\qquad m,n,j\in\Z .
+\]
+横断座標 $Q$ には $(E(w),Q/E(w),z)$ を使う．次に $(0,0,z)$ の層を加える．
+同一視は $z$ の差が $m+n\tau$ となる場合で，横断座標には最初の二座標を使う．
+前者は階数 $3$ で複素余次元 $1$，後者は階数 $2$ で複素余次元 $2$ である．
+
+幅19の各チャートでは $(x_0,0,x_2)$，$x_2\ne0$ を代表とする．
+$x_1\ne0$ の軸は他方のチャートで $(x_2,0,1/x_1)$ に移る．
+異種間の極限式では，両代表の第二座標が零ならば，$l=0$ のときは
+移動先の第三座標が零になり，$l=1$ のときは移動先の第二座標が非零になる．
+従って異種の代表は同一点を表さない．同種では $l=0$ で，
+$\alpha(0),\beta(0)$ をチャート順に並べたものを $E(A),E(B)$ と書く．
+二つの絶対値が $1$ と異なるので $A,B$ はともに非実である．
+$x_0\ne0$ の層を $(E(z),0,E(z+w))$ と書くと，対角の $19$ 乗根は
+対数の差から消え，$(z,w)$ の差はちょうど
+\[
+ (k/19+m A,\,j+m(B-A)),\qquad k,m,j\in\Z
+\]
+となる．両チャートの平滑な層を加えた後，$(0,0,E(z))$ の二層を加える．
+各々の周期は $k/19+mB$ である．横断座標は幅一と同様であり，
+第三座標の指数化は局所同相である．以上の式はすべて，
+穿孔部の変換を延長することで逆向きの同一視も与える．
+各層の周期は表示された数だけ実線形独立であり，横断座標が非零のときに限り
+以前の開集合に属する．補題を順に適用すると $\chi(M)=0$ が従う．
+前節の系から第三ホモロジーの主張を得る．
+\end{proof}
+
+各端の処理は \code{EndStrata}，\code{AxisCharts}，\code{ThinStrata}，
+\code{BroadStrata}，\code{BroadEuler} にあり，\code{ModelEuler} の
+\code{homology_volume_model} で全次数の結論をまとめた．
+
+\begin{corollary}
+任意の基点で $\pi_2(M)=0$，$\pi_3(M)\simeq\Z^2$ であり，
+第三ホモロジーの任意の元は連続写像 $S^3\to M$ によって表される．
+\end{corollary}
+\begin{proof}
+単連結性と第二ホモロジーの消滅から，第二 Hurewicz 同型により
+$\pi_2(M)=0$ を得る．従って第三 Hurewicz 同型を適用できる．
+\cite{native} の立方体の境界を潰す構成によって，
+球面の基本類の像が指定の元となる写像を得る．
+\end{proof}
+\code{MiddleSphere} では第一基底元を表す写像も選んだ．
+
+\begin{lemma}
+コンパクトな滑らかな六次元多様体 $N$ に滑らかな埋め込み
+$g:S^3\to N$ が与えられたとする．Euclid 空間への滑らかな埋め込み
+$e:N\to\mathbb R^a$ を取ると，$e(N)$ の中での $eg(S^3)$ の法空間に
+滑らかな正規直交枠を取れる．
+\end{lemma}
+\begin{proof}
+点 $s$ に対し $K=D e(T_{g(s)}N)$，$L=D(eg)(T_s S^3)$ と置く．
+$L\subset K$ なので $K\cap L^\perp$ の直交射影は $P_K-P_L$ に等しい．
+実際，任意の $x$ に対し差の値は $K$ に入り，$L$ 成分が消え，
+$x$ から値を引くと $K^\perp+L$ に入る．射影は階数 $6-3=3$ であり，
+$e$ と $eg$ の接空間への射影の滑らかさから滑らかである．
+従って球面上の階数三の滑らかな射影に対する\cite{frames}の枠定理を
+適用し，直交化できる．
+\end{proof}
+この補題と，コンパクト集合の近傍へのレトラクションを $N$ 全体に適用する
+部分は \code{InternalNormal} にある．標準積との実微分同相が残る．
 
 \begin{thebibliography}{9}
 \bibitem{volume} 『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』，
@@ -980,6 +1140,12 @@ SphereSixComplex, ModularJ, ModularForms, Hurewicz, ComplexThreefoldHomology.
 \code{isCoveringMap}, \code{simplyConnectedSpace}.
 \bibitem{morse} \href{https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem/DegreeCollapseCompactHomologyFinite.lean}{deancureton/lean-proofs},
 \code{DegreeCollapseCompactHomologyFinite}.
+\bibitem{native} \href{https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia}{deancureton/lean-proofs, Wikipedia},
+\code{SecondHurewiczSimplyConnectedIso}, \code{ThirdHurewiczIso},
+\code{IntegralSphereHomotopyClass}.
+\bibitem{frames} \href{https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere}{deancureton/lean-proofs, NoExoticSixSphere},
+\code{CompactTubularRetraction}, \code{NormalProjection}, \code{SphereThreeProjectionFrame},
+\code{SmoothRangeOrthonormalization}.
 \bibitem{dg} \href{https://github.com/deancureton/differential-geometry/blob/67e3631e3b8f532a31ac2375b2d50a4369044eec/DifferentialGeometry/External/CanonicalTopology/Topology/Homology/ManifoldCompactHomology.lean}{deancureton/differential-geometry},
 \code{ManifoldCompactHomology}, \code{RelativeEmpty}.
 \bibitem{st} M.~Schütt and J.~Top,

@@ -1,17 +1,17 @@
 # 研究方針　標準の球面の積の形式化
 
-2026-12-26 / v0.8　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
+2026-12-26 / v0.9　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
 
 ## Cloud Codex の再開点
 
-[検査と起動方法](../CLOUD.md)。Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target` は未証明。[ModelHtwo](../Bridge/ModelHtwo.lean) の `integral_volume_model` は単連結コンパクト複素三次元多様体、正則体積形式と整数 $H_2=H_4=0$ を仮定なしで与える。[ModelFinite](../Bridge/ModelFinite.lean) と [DimensionBound](../Bridge/DimensionBound.lean) まで検証した。$H_3$ は有限生成自由で階数は $2-χ$。[CompactModel](../Bridge/CompactModel.lean) の `Six.target` の残る入力は `S.Model` から標準積への実微分同相。再開時は次を実行する。
+[検査と起動方法](../CLOUD.md)。Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target` は未証明。[ModelEuler](../Bridge/ModelEuler.lean) の `homology_volume_model` が単連結コンパクト複素三次元多様体、正則体積形式と全次数の整数ホモロジーを仮定なしで与える。$H_2=H_4=0$、$H_3$ は階数 2 の自由群。[MiddleSphere](../Bridge/MiddleSphere.lean) の `Six.primitive_sphere` が第一基底元の連続な代表を与える。[InternalNormal](../Bridge/InternalNormal.lean) の `Surgery.internal_frame` は埋め込みが与えられた場合の法枠を構成する。[CompactModel](../Bridge/CompactModel.lean) の `Six.target` の残る入力は `S.Model` から標準積への実微分同相。再開時は次を実行する。
 
 ```sh
-bash scripts/cloud.sh bridge build DimensionBound
-bash scripts/cloud.sh bridge env leanchecker -v ModelHtwo ModelFinite DimensionBound
+bash scripts/cloud.sh bridge build MiddleSphere InternalNormal
+bash scripts/cloud.sh bridge env leanchecker -v ModelEuler MiddleSphere InternalNormal
 ```
 
-次は `SphereSixComplex.integralHomologyEulerCharacteristicSix S.Model = 0` を示して `Six.middleBasis` に渡す。[ノート](NOTES.md) の「Euler 数の計算」を参照。上流の Mayer–Vietoris の加法性と `Six.open_bound` を使い通常部分と端を処理する。微分同相には手術および逆手術を要する。
+次は [ノート](NOTES.md) の「微分同相への最後の手術」。上流の `linearRechart` で実六次元座標を選び、`Surgery.retraction` と `TripleParameters.exists_embedded_sphere_representative` を使って原始三次類を枠付き埋め込みで表す。手術後の整数ホモロジー、六次元球面の判定、逆手術による標準積との同一視へ進む。
 
 ## 固有の目標と判定基準
 
@@ -22,7 +22,7 @@ bash scripts/cloud.sh bridge env leanchecker -v ModelHtwo ModelFinite DimensionB
 - 目標の定義、正則体積形式の座標判定、モデルから標準積への移送を Lean で確認した。上半平面での原始関数、六周回からの周期比、標識付きトーラスの同定は無条件。整数位相の代数部分は指定した行列に対して検証済み。[ノート](NOTES.md) に依存関係と不足する主張を示す。存在定理は未完成。
 - Schütt–Top の有理関数を重み付きの二変数被覆に拡張した。二生成元の同時共役を証明し、標識付きの座標、上半平面での平方根と原始関数、24枚の代表行列と射影的安定化群を Lean で得た。種数零の別実装は不要。尖点展開、原始関数の周回、最大値原理から非実周期と上半平面上の族までを構成した。六周回が所定の整数行列で作用すること、底の被覆、商への降下、射影の固有性、正則体積形式と尖点での周期の分離を証明した。
 - 穿孔円板上の周期表示を接続し、幅一の五端、幅19の二枚の座標と平滑点の貼り替えまで構成した。閉包による貼り合わせ、Hausdorff 性、コンパクト性、三形式の延長は検証済み。
-- 単連結性は普遍被覆への切断を構成して確認した。任意のアーベル群を係数とする辺の方程式を使い、格子の交換子の消滅と八円板での同時整合性から整数第二ホモロジーの消滅を示した。Euler 数の計算が残る。
+- 単連結性は普遍被覆への切断を構成して確認した。任意のアーベル群を係数とする辺の方程式を使い、格子の交換子の消滅と八円板での同時整合性から整数第二ホモロジーの消滅を示した。通常部分の凸切断と各層の周期方向の開被覆から Euler 数零を示し、第三ホモロジーの基底二元と連続な球面代表を得た。
 - 仕上げは原始三次元球面の手術、上流の六次元球面の判定、逆手術の同一視。一般の六次元分類を再構築する前に既存宣言の仮定充足を試す。最後に全ビルドと目標の型・公理を監査する。
 
 ## 一般原則と保存許可

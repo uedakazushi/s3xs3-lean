@@ -1,6 +1,6 @@
 # 正則体積形式の形式化　数学と実装の対応
 
-2026-12-26 / v0.8　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
+2026-12-26 / v0.9　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
 
 ## 目標を固定する
 
@@ -102,7 +102,7 @@ $(z,w)\mapsto(z,(ct+d)^{-1}w+L_{Mt}(C_i^1)z)$
 
 幅一は [Nodal](../Bridge/Nodal.lean) の一枚、幅19は [WideCharts](../Bridge/WideCharts.lean) の二枚の座標を使う。周期の還元によるコンパクトな代表は [NodalCompact](../Bridge/NodalCompact.lean) と [WideReduction](../Bridge/WideReduction.lean)。[Translation](../Bridge/Translation.lean) の平滑点では第二周期を対数の一周分だけ平行移動する。これらを [Model](../Bridge/Model.lean) に統合し、[CompactModel](../Bridge/CompactModel.lean) でコンパクト性と体積形式を証明した。単連結性やホモロジーはこの存在証明に仮定していない。
 
-単連結性は [SimplyConnected](../Bridge/SimplyConnected.lean) で証明した。[TauCeti の普遍被覆](https://github.com/TauCetiProject/TauCeti/blob/6175f404ffd431300a382afacd94be0098a45e25/TauCeti/AlgebraicTopology/UniversalCover/Covering.lean) に零切断を持ち上げ、ファイバー方向の線形な道で広げる。[ThinCycles](../Bridge/ThinCycles.lean) で前半の全周期、[WideCycle](../Bridge/WideCycle.lean) で幅19の二切断の差、平滑点で $e_2$ の周期が消える。座標の収縮と稠密性による切断の延長は [Lifts](../S3xS3/Lifts.lean)。詳細は原稿参照。[ModelPoincare](../Bridge/ModelPoincare.lean) は第一 Hurewicz 定理と整数双対性から $H_0,H_1,H_5,H_6$ を決定し、$H_2=0$ の下で $H_4=0$ と $H_3$ の捩れなしを示す。前提の $H_2=0$ と有限生成性は下記で解消し、$H_3$ の二元基底には Euler 数零が残る。
+単連結性は [SimplyConnected](../Bridge/SimplyConnected.lean) で証明した。[TauCeti の普遍被覆](https://github.com/TauCetiProject/TauCeti/blob/6175f404ffd431300a382afacd94be0098a45e25/TauCeti/AlgebraicTopology/UniversalCover/Covering.lean) に零切断を持ち上げ、ファイバー方向の線形な道で広げる。[ThinCycles](../Bridge/ThinCycles.lean) で前半の全周期、[WideCycle](../Bridge/WideCycle.lean) で幅19の二切断の差、平滑点で $e_2$ の周期が消える。座標の収縮と稠密性による切断の延長は [Lifts](../S3xS3/Lifts.lean)。詳細は原稿参照。[ModelPoincare](../Bridge/ModelPoincare.lean) は第一 Hurewicz 定理と整数双対性から $H_0,H_1,H_5,H_6$ を決定し、$H_2=0$ の下で $H_4=0$ と $H_3$ の捩れなしを示す。前提の $H_2=0$、有限生成性、Euler 数零は下記で解消した。
 
 ## 整数位相を小さい行列で検証する
 
@@ -133,15 +133,17 @@ $$
 
 ### Euler 数の計算
 
-[DimensionBound](../Bridge/DimensionBound.lean) の `Six.finite_six` と `Six.open_bound` は証明済み。以下は次の候補。上流の `integralMayerVietorisExactSequence_of_isOpen` と `integralMayerVietorisEulerAdditivitySeven_of_finiteSix` による開集合の有限和を使う。通常部分は六点を除く平面上の四次元トーラス束である。有限個の凸開集合で底を覆い、各交わりでは底の被覆の持ち上げと既存の `Family.trivialization` を使える。
+[ModelEuler](../Bridge/ModelEuler.lean) の `Six.euler_zero`、`Six.hThree`、`homology_volume_model` を検証した。証明は[原稿](../papers/s3xs3-lean.tex)の「周期方向の切断と Euler 数」。
 
-端では通常部分に平滑な層を追加し、最後に節点の層を追加する方法がある。横断座標が零の層では残りの対数座標の同一視は平行移動になる。トーラス方向に有限開被覆を取り、交わりごとに正規方向の球と穿孔球で Euler 数の変化を測る。層がコンパクトでないときは局所同相写像の単射な近傍の半径を一様に取れるとは限らない。各層の寄与が零であることと、層の表示と被覆の正当化は未証明。
+- [EulerOpen](../Bridge/EulerOpen.lean) の `Euler` は整数ホモロジーの有限生成と次数上界も含む。[DimensionBound](../Bridge/DimensionBound.lean) の `Six.open_bound` を用いて開集合の和を取る。通常部分では [CoreEuler](../Bridge/CoreEuler.lean) の `Six.core_product` が各凸開集合上の自明化を与える。
+- [ShrinkTube](../Bridge/ShrinkTube.lean) で非コンパクトな層に沿う連続な正の半径を選ぶ。[EulerTube](../Bridge/EulerTube.lean) の `NormalChart.Along` は層のパラメータが単射でない場合にも使える。[PeriodCuts](../Bridge/PeriodCuts.lean) の `Stratum.Periodic.add` が周期を切った開被覆から層全体を加える。
+- [EndStrata](../Bridge/EndStrata.lean) から [ThinStrata](../Bridge/ThinStrata.lean)、[BroadStrata](../Bridge/BroadStrata.lean)、[BroadEuler](../Bridge/BroadEuler.lean) で七つの端に適用する。幅19では斜めの対数座標を [AxisCharts](../Bridge/AxisCharts.lean) で使い、第一座標の周期 $1/19$ と対角に掛かる位相を処理する。
 
 ## 微分同相への最後の手術
 
-一般の六次元分類は使わず、原始的な三次元球面一本を手術する。以下の名前は上記固定版の [HopfProblem](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem)、[NoExoticSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere)、[SmoothSixDPoincare](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/SmoothSixDPoincare) 内にある。以下の組み合わせは未実装。
+一般の六次元分類は使わず、原始的な三次元球面一本を手術する。以下の名前は上記固定版の [HopfProblem](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem)、[NoExoticSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere)、[SmoothSixDPoincare](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/SmoothSixDPoincare) 内にある。球面代表と法枠の段階までは以下の通り。手術による同一視は未実装。
 
-1. $H_2=0$ と単連結性から $\pi_2=0$。`ThirdHurewicz.hurewiczLinearEquiv` で原始三次類を球面で表す。Euclid 空間への埋め込みと管状レトラクションを用意し、`TripleParameters.exists_embedded_sphere_representative` と `SphereThreeProjection.nonempty_smoothFrame` で埋め込みと法枠を得る。後者には法空間への滑らかな階数三の射影族を渡す。全多様体の枠付き埋め込みを仮定しない。
+1. [MiddleSphere](../Bridge/MiddleSphere.lean) の `Six.piTwo` は第二 Hurewicz 同型と $H_2=0$ から従う。`Six.primitive_sphere` は上流の `SmoothCube.integralClassRepresentative` を使い第三ホモロジーの第一基底元を連続な球面で表す。[InternalNormal](../Bridge/InternalNormal.lean) の `Surgery.retraction` は `EuclideanEmbedding.nonempty_retractionNear` に全空間を指定する。`TripleParameters.exists_embedded_sphere_representative` にこれを渡す。埋め込みを得た後は、二つの接空間への直交射影を引いて内部法空間への射影を作り `SphereThreeProjection.nonempty_smoothFrame` を適用できる。この条件付きの法枠構成が `Surgery.internal_frame`。上流の `FramedRepresentative.exists_framed_face_of_embedding` は周囲の法束全体の枠を入力に取るので、代わりに上流の `exists_embedded_internalSphereTube` へこの枠を直接渡す。
 2. `FramedSurgery.nonempty_smoothBoundaryData`、`FramedSurgery.boundaryPair`、`DegreeCollapseSurgeryPairHomology` と `DegreeCollapseSurgeryPairConnectivity` を使い、$S^3\times D^3$ を $D^4\times S^2$ に替えて $Y$ を得る。共通部分を $P'$ とすると $H_3(P')\hookrightarrow H_3(X)$ の像は手術球面との交叉の核。交叉は単模でその類が原始だから核はその類が生成し、$H_2(P')=0$。$H_3(P')$ の生成元は境界の平行な球面であり、$Y$ で消える。こうして単連結な整数ホモロジー六次元球面を得る。
 3. 交叉写像の同定が高価な場合は次の短縮もある。旧側の対の列で $H_3(P')=\ker(\mathbb Z^2\to\mathbb Z)$、$H_2(P')$ は余核。前者には原始的な平行球面が入る。新側の列で $H_3(Y)$ はその球面で割った群、$H_2(Y)=H_2(P')$。もし上の写像が零なら $b_3(Y)=b_2(Y)=1$ で $\chi(Y)=3$ となるが、手術で $\chi(Y)=2$。従って写像は非零、$H_3(Y)=0$、$H_2(Y)$ は有限である。双対性と普遍係数定理で $H_2(Y)$ の捩れも零。どちらの経路でも境界からの球面類を正しく同定する必要がある。
 4. `SphereSixComplex.SmoothSixSphere.nonempty_diffeomorph` を $Y$ に使う。`SurgeryBoundaryPair.reverse` の二次元球面を標準 $S^2\subset S^6$ に移すには、零ホモトピーと `TwoSpherePerturbation.exists_native_isotopy_of_two_sphere_homotopy` を使う。`OrthogonalSecondHomotopy.rankFour_nullhomotopic` は法枠の差を定数まで縮める。**残る接続箇所**は法枠のホモトピーから滑らかな管状近傍の同値への移行、カラーでの貼り合わせ、定数の枠変更の延長。標準分解 $S^6=(S^2\times D^4)\cup(D^3\times S^3)$ に逆手術を施すと $D^3\times S^3$ の二重化になり、標準の積を得る。境界の同一視を省いたホモロジー比較だけでは終えない。
@@ -151,7 +153,7 @@ $$
 問題文を変更する時は滑らかな両立性と正則三形式の意味を独立に照合する。未証明の入力は明示的な仮定として保持する。
 
 1. 直下と Bridge を独立に再ビルドし、[検証手順](../README.md) の主要な宣言を調べる。一般の分類や束のライブラリを新設せず、個々の上流の仮定を照合する。
-2. 普遍被覆の切断は全空間に延長した。次に幅19で二つの積トーラスの差を表すこと、標準 $S^6$ に標準逆手術を施すことを試す。この段階で依存版の衝突や不足する補題を確定する。
+2. 通常部分、七端と全空間のホモロジー計算は完了した。次に三次元球面の枠付き手術と標準 $S^6$ 上の逆手術を接続する。
 3. 底の標識には [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の多項式と上流のモジュラー関数を採用し、上記の同時共役まで確認した。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) との幅の照合には依存しない。
 4. 十角形から正則体積形式をもつコンパクト三次元多様体まで、標識から整数位相まで、微分同相の認識までの三部分を独立にビルドする。途中で未解決の入力を構造体のフィールドや定理の仮定として公開する。仮定を全て構成できた時だけ存在定理とする。
 5. 固定した `lean-toolchain` と `lake-manifest.json` で `lake exe cache get`、`lake build`、最終定理の `#print axioms` を確認する。[上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) に従い、証明の依存全体を監査する。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。`sorryAx`、独自公理、`native_decide`、解答側から未証明の問題文への依存を除き、固定した問題文と最終定理の型も別に照合する。Lean の実行結果と、使用した参考実装の著者による検証報告は分けて記す。
