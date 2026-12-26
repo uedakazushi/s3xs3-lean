@@ -23,21 +23,21 @@ def LocallyPrimitive (ω : Two X G) : Prop :=
   ∃ b : One X G, ∀ x : X, ∃ V : Set X, IsOpen V ∧ x ∈ V ∧
     ∀ σ : C(simplex 2, X), (∀ t, σ t ∈ V) → δ b σ = ω σ
 
-private def integrate (b : One X (Coeff X)) : chains X 1 ⟶ (integralChains X).opcycles 2 :=
-  AddCommGrpCat.ofHom (chainLiftTo X 1 (Coeff X) (fun p ↦ b (simplexPath p).toContinuousMap))
+def integrate (b : One X G) : chains X 1 ⟶ AddCommGrpCat.of G :=
+  AddCommGrpCat.ofHom (chainLiftTo X 1 G (fun p ↦ b (simplexPath p).toContinuousMap))
 
-private theorem integrate_boundary (b : One X (Coeff X)) (σ : C(simplex 2, X)) :
+theorem integrate_boundary (b : One X G) (σ : C(simplex 2, X)) :
     (integrate b).hom (boundaryTwo X (simplexChain X 2 σ)) = δ b σ := by
-  change chainLiftTo X 1 (Coeff X) _ _ = _
+  change chainLiftTo X 1 G _ _ = _
   rw [boundaryTwo_simplex, map_add, map_sub, chainLiftTo_simplex, chainLiftTo_simplex,
     chainLiftTo_simplex]
   rfl
 
-private theorem small_factor (b : One X (Coeff X)) (U : X → Set X)
-    (h : ∀ x (σ : C(simplex 2, X)), (∀ t, σ t ∈ U x) → δ b σ = universal X σ) :
+theorem small_factor (b : One X G) (U : X → Set X) (F : chains X 2 ⟶ AddCommGrpCat.of G)
+    (h : ∀ x (σ : C(simplex 2, X)), (∀ t, σ t ∈ U x) → δ b σ = F.hom (simplexChain X 2 σ)) :
     let φ := SSet.chainComplexMap (coverSmallSingularSubcomplex (TopCat.of X) U).ι
       (AddCommGrpCat.of ℤ)
-    φ.f 2 ≫ (integralChains X).pOpcycles 2 =
+    φ.f 2 ≫ F =
       φ.f 2 ≫ (integralChains X).d 2 1 ≫ integrate b := by
   dsimp only
   apply SSet.chainComplex_hom_ext
@@ -76,7 +76,8 @@ theorem hTwo_of_local (h : LocallyPrimitive (universal X)) :
   let φ : coverSmallIntegralSingularChainComplex (TopCat.of X) U ⟶ integralChains X :=
     coverSmallIntegralSingularChainInclusion (TopCat.of X) U
   let _ : QuasiIso φ := coverSmallChainQuasiIsomorphism_of_openCover (TopCat.of X) U ho hc
-  exact vanish (L := integralChains X) φ (integrate b) (small_factor b U ht)
+  exact vanish (L := integralChains X) φ (integrate b)
+    (small_factor b U ((integralChains X).pOpcycles 2) ht)
 
 end Cochains
 
