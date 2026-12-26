@@ -1,17 +1,17 @@
 # 研究方針　標準の球面の積の形式化
 
-2026-12-26 / v0.2　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
+2026-12-26 / v0.3　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
 
 ## Cloud Codex の再開点
 
-[検査と起動方法](../CLOUD.md)。目標定理は Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target`。現在は未証明。最初に次を実行する。
+[検査と起動方法](../CLOUD.md)。Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target` は未証明。上流の `exactNormalizedModularJUniformization` を検査し、24枚の被覆・標識・正の冪単行列と六端の座標を構成した。再開時は次を実行する。
 
 ```sh
-bash scripts/cloud.sh bridge build SphereSixComplex.Prerequisites.Periods.Uniformization.ModularJ.ModularForms
-bash scripts/cloud.sh bridge env lean --stdin < scripts/modular-j.lean.in
+bash scripts/cloud.sh bridge build Frames Continuation
+bash scripts/cloud.sh bridge env lean Frames.lean
 ```
 
-上流の型・公理を確認し、Bridge/MarkedCover.lean で正則値部分の被覆と基点上の 24 枚の標識を扱う。Belyi.lean と Dessin.lean の分岐型の一致だけでは不足する。二生成元の置換を同じ全単射で同時に共役することを示し、被覆同型から Primitives.lean の入力まで進む。上流のビルドが阻まれる場合は先に有限置換の標識の一意性、または幅 19 の二切断差の整数計算を扱う。残る幾何と位相は以下の順に接続する。
+[Frames](../Bridge/Frames.lean) の `Marking.parameter` と [MarkedCover](../Bridge/MarkedCover.lean) の `Sheet.primitives` から、同じ平方根と原始関数に対する六つの [Continuation](../Bridge/Continuation.lean) の `Cusp` を構成する。各枠で重さ三の変換を施した平方根が $q$ と正則単元の積になることを示し、正の符号と共通極限を得る。`factor` と `Marking.parameters` を全24枚に適用し、最大値原理で周期の非自明性を示す。残る幾何と位相は以下の順に接続する。
 
 ## 固有の目標と判定基準
 
@@ -20,7 +20,7 @@ bash scripts/cloud.sh bridge env lean --stdin < scripts/modular-j.lean.in
 ## 現状と優先順
 
 - 目標の定義、正則体積形式の座標判定、モデルから標準積への移送を Lean で確認した。上半平面での原始関数、六周回からの周期比、トーラスの同定、整数位相の代数部分は各入力の下で検証済み。[ノート](NOTES.md) に依存関係と不足する主張を示す。存在定理は未完成。
-- 最優先は標識付き十角形の商と六端。八三角形の有限置換と帰還行列、Schütt–Top の有理関数の分岐計算を Lean で確認。上流のモジュラー関数を使い、二つの被覆の標識を同定して座標を得る。種数零の別実装は依存が大きく別版なので保留。平方根の符号と尖点の極限を証明して Bridge/Continuation.lean の Cusp の入力を作る。
+- Schütt–Top の有理関数を重み付きの二変数被覆に拡張した。二生成元の同時共役を証明し、標識付きの座標、上半平面での平方根と原始関数、24枚の代表行列と射影的安定化群を Lean で得た。種数零の別実装は不要。次は尖点の展開と六周回に進む。
 - 幅一の充填一つと幅19の二枚の交叉を扱う。周期の正則性と三形式の延長、Hausdorff 性・コンパクト性を示す。整数計算と特異ホモロジーの間に、ブーケの正確列、積トーラス、二切断の差を接続する。単連結性と Euler 数も証明する。
 - 仕上げは原始三次元球面の手術、上流の六次元球面の判定、逆手術の同一視。一般の六次元分類を再構築する前に既存宣言の仮定充足を試す。最後に全ビルドと目標の型・公理を監査する。
 

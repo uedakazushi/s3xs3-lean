@@ -1,6 +1,6 @@
 # 正則体積形式の形式化　数学と実装の対応
 
-2026-12-26 / v0.1　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
+2026-12-26 / v0.3　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
 
 ## 目標を固定する
 
@@ -16,7 +16,7 @@
 
 ## 既存ライブラリの利用と候補
 
-基準は [sphere-six-complex の固定版](https://github.com/deancureton/sphere-six-complex/tree/b783b990d46c5f5ce02a4ecbbb2c02408b452cde) の [lakefile](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/lakefile.toml)。Lean `v4.35.0-rc3`、mathlib `6b7abb3c7686292736be2955bd3eb9ebf63b456a`、DifferentialGeometry `67e3631e3b8f532a31ac2375b2d50a4369044eec`、[SmoothSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia) `613af5fc94f43562c18d4e9ae8936beebaaf1b29`。[Bridge](../Bridge/) でアトラス移送、実スカラーへの制限、Cayley 変換と平方根を直接使用した。以下のその他の宣言は候補で、組合せの検証は残る。
+基準は [sphere-six-complex の固定版](https://github.com/deancureton/sphere-six-complex/tree/b783b990d46c5f5ce02a4ecbbb2c02408b452cde) の [lakefile](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/lakefile.toml)。Lean `v4.35.0-rc3`、mathlib `6b7abb3c7686292736be2955bd3eb9ebf63b456a`、DifferentialGeometry `67e3631e3b8f532a31ac2375b2d50a4369044eec`、[SmoothSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia) `613af5fc94f43562c18d4e9ae8936beebaaf1b29`。[Bridge](../Bridge/) でアトラス移送、実スカラーへの制限、Cayley 変換、平方根、正規化モジュラー関数の一意化を直接使用した。以下のその他の宣言は候補で、組合せの検証は残る。
 
 | 作業 | 先に試すモジュールまたは宣言 | この問題で補う箇所 |
 | --- | --- | --- |
@@ -49,11 +49,11 @@ $$
 
 **標識の短縮案**　[有限置換](../S3xS3/Decagon/Dessin.lean) は五枚の扇と三枚の外側の三角形の24本の向き付き辺に対して、巡回、対合、連結性、端の分解と各端の帰還行列を検証する。辺の対応は両端の原始ベクトルで符号を許し、幅19の帰還は符号まで固定した。これで作用の固有性や基本領域の証明は済まない。
 
-[Schütt–Top の命題1.1](https://arxiv.org/pdf/math/0510063) を用いて $J=4A^3/(-27D)$ とする。[有理関数の計算](../S3xS3/Decagon/Belyi.lean) では $A,B,D$ の根数と単純性、$J$ の有限部の臨界値、分子の重複度、分母との次数差19を Lean で確認した。次は [上流の exactNormalizedModularJUniformization](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Periods/Uniformization/ModularJ/ModularForms.lean) の商・正則被覆・楕円点・尖点のデータを試す。この定理自体のビルドと公理検査は残る。$J$ には無限遠の極があるので、上の六点を全て有限値に直す Möbius 変換も必要。
+[Schütt–Top の命題1.1](https://arxiv.org/pdf/math/0510063) を用いて $J=4A^3/(-27D)$ とする。[有理関数の計算](../S3xS3/Decagon/Belyi.lean) では $A,B,D$ の根数と単純性、$J$ の有限部の臨界値、分子の重複度、分母との次数差19を Lean で確認した。[上流の exactNormalizedModularJUniformization](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Periods/Uniformization/ModularJ/ModularForms.lean) はビルドと公理検査を済ませた。楕円点を含む被覆には [Scaled](../S3xS3/Decagon/Scaled.lean) のスケール変数を用いる。[MarkedCover](../Bridge/MarkedCover.lean) の `Sheet` は $(E_4,2E_6)$ の持ち上げで、$T=1/x$ が `Marked` を満たす。導関数の計算と被覆の証明は原稿の標識の節を参照。
 
-**同定に向けた未形式化の議論**　分岐分割 $3^8,2^{12},19\cdot1^5$ をもつ連結な向き付き dessin で二価頂点を消すと、8頂点12辺の三価グラフになる。五つの一角形で相異なる五頂点にループがつく。三価性から一つのループが両側で一角形になることはない。これらを外すと8頂点7辺の連結グラフ、すなわち葉が五つ、内部頂点が三つの木となる。内部頂点は道をなし、その両端の葉の交換、道の反転、各ループの両端の交換で巡回順の選択を合わせられる。従って標識なしの同型類は一つとなるはずである。実際の証明では二つの被覆からこのデータを取り出し、同型で五端を標識し直して正の冪単持ち上げを合わせる必要がある。
+[SheetAction](../Bridge/SheetAction.lean) は正則値上で経路を持ち上げ、生成元の推移性を示す。[CuspCoordinates](../Bridge/CuspCoordinates.lean) の `Chart` は逆数座標の尖点での正則な局所表示を記録する。[Rigidity](../S3xS3/Decagon/Rigidity.lean) と [Marking](../Bridge/Marking.lean) が二置換を同時に同定し、五つの単純極の順序も定める。[Frames](../Bridge/Frames.lean) の `Marking.base` は辺番号6のシートで、`Marking.parameter` が六端を与える。右作用は前合成、巡回・対合はそれぞれ `modularOne`・`modularTwo` の逆元、端をたどる置換は $z\mapsto z-1$。正の周回には `conjugate` の正の平行移動を使う。`Marking.stabilizer` は符号を許した安定化群の記述である。
 
-コンパクト化の双正則座標 $T$ を取り、尖点値 $a_i$ を全て有限とする。$t\in\mathbb H$ として
+この逆数座標 $T$ と有限の尖点値 $a_i$ を用いる。$t\in\mathbb H$ として
 
 $$
  f(t)^2=\frac{T'(t)^3}{\prod_{i=1}^6(T(t)-a_i)} .
@@ -63,7 +63,7 @@ $T$ の一位の極では分子・分母の極の次数はともに六で相殺�
 
 ### 2　二つの原始関数と整数拡大
 
-[Primitives](../Bridge/Primitives.lean) の `Marked.exists_primitives` は、上半平面上で各点が単純極か、正則で導関数非零かつ六値を避けるという局所仮定から、極での相殺・平方根・以下の二段の原始関数を与える。`PrimitiveData.nonzero_projection` は任意の積分定数に対する射影の非消滅を示す。座標の存在、尖点の符号と極限、コンパクト化による定数性は未証明。
+[Primitives](../Bridge/Primitives.lean) の `Marked.exists_primitives` は、上半平面上で各点が単純極か、正則で導関数非零かつ六値を避けるという局所仮定から、極での相殺・平方根・以下の二段の原始関数を与える。`PrimitiveData.nonzero_projection` は任意の積分定数に対する射影の非消滅を示す。座標と原始関数の同時存在は `Sheet.exists_marked_primitives` で証明済み。尖点の符号と極限、コンパクト化による定数性は未証明。
 
 $dF=f(t)(t,1)^{\mathsf t}dt$ と $dh=\det(F,dF)$ を順に積分する。各尖点の枠で $F$ は定ベクトルと $O(q(1+|\log q|))$ の和。特に $F(A_i t)=A_i F(t)+k_i v_i$ で、極限 $F^{(i)}$ は $n_i\det(v_i,F^{(i)})=-k_i$ を満たす。$h$ の変化は微分してから同じ極限で定数を決めると
 
@@ -129,6 +129,6 @@ $$
 
 1. 直下と Bridge を独立に再ビルドし、[検証手順](../README.md) の主要な宣言を調べる。一般の分類や束のライブラリを新設せず、個々の上流の仮定を照合する。
 2. 三つの難所を小さく試す。底の種数零から座標を得ること、幅19で二つの積トーラスの差を表すこと、標準 $S^6$ に標準逆手術を施すこと。この段階で依存版の衝突や不足する補題を確定する。
-3. 底の一意化にはまず [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の具体的多項式を用い、`SphereSixComplex.Prerequisites.Periods.Uniformization.ModularJ` 以下の分岐・尖点計算との接続を試す。この場合も分岐被覆と六周回の標識付き同定が必要。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) の候補行と幅の一致で代用しない。二案を同時に実装しない。
+3. 底の標識には [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の多項式と上流のモジュラー関数を採用し、上記の同時共役まで確認した。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) との幅の照合には依存しない。
 4. 十角形から正則体積形式をもつコンパクト三次元多様体まで、標識から整数位相まで、微分同相の認識までの三部分を独立にビルドする。途中で未解決の入力を構造体のフィールドや定理の仮定として公開する。仮定を全て構成できた時だけ存在定理とする。
 5. 固定した `lean-toolchain` と `lake-manifest.json` で `lake exe cache get`、`lake build`、最終定理の `#print axioms` を確認する。[上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) に従い、証明の依存全体を監査する。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。`sorryAx`、独自公理、`native_decide`、解答側から未証明の問題文への依存を除き、固定した問題文と最終定理の型も別に照合する。Lean の実行結果と、使用した参考実装の著者による検証報告は分けて記す。

@@ -1,6 +1,6 @@
 # Cloud Codex から存在定理を証明する
 
-2026-12-26 / v0.2　[方針](research/PLAN.md)・[数学の対応表](research/NOTES.md)・[固定した命題](S3xS3/Statement.lean)
+2026-12-26 / v0.3　[方針](research/PLAN.md)・[数学の対応表](research/NOTES.md)・[固定した命題](S3xS3/Statement.lean)
 
 ## 環境の設定
 
@@ -22,7 +22,7 @@ bash scripts/cloud.sh setup
 
 セットアップには Bash、Python 3.10 以上、curl、GNU tar、zstd、標準のビルドツールを使う。zstd がない場合は apt で導入する。GitHub Releases と codeload、mathlib のキャッシュへの通信が必要。秘密情報は不要。準備済みの範囲ではネットワークなしで検証できる。hub や論文へのアクセスとリモートへの書き込みは別途、環境の権限に従う。
 
-Lean と両方の manifest の固定リビジョンを共有し、Lake のパス指定とビルド成果は .lake 以下に置く。セットアップの PATH は作業段階に継承されないため、以下のラッパーを使う。mathlib の取得範囲は現行の import と次に必要な ModularForms から推定する。依存の追加時には必要なら scripts/cloud_deps.py の pending に次の対象を加える。ビルドは作業段階で行う。キャッシュが壊れたら環境のキャッシュを更新してから再セットアップする。
+Lean と両方の manifest の固定リビジョンを共有し、Lake のパス指定とビルド成果は .lake 以下に置く。セットアップの PATH は作業段階に継承されないため、以下のラッパーを使う。mathlib の取得範囲は現行の import と使用中の ModularForms から推定する。依存の追加時には必要なら scripts/cloud_deps.py の pending に次の対象を加える。ビルドは作業段階で行う。キャッシュが壊れたら環境のキャッシュを更新してから再セットアップする。
 
 ## タスクの開始文
 
@@ -36,11 +36,11 @@ Lean と両方の manifest の固定リビジョンを共有し、Lake のパス
 | --- | --- |
 | 本体の一部 | `bash scripts/cloud.sh core build S3xS3.Decagon.Belyi` |
 | 外部依存を含む部分 | `bash scripts/cloud.sh bridge build Continuation` |
-| 次の上流定理 | `bash scripts/cloud.sh bridge build SphereSixComplex.Prerequisites.Periods.Uniformization.ModularJ.ModularForms` |
+| 一意化の上流定理 | `bash scripts/cloud.sh bridge build SphereSixComplex.Prerequisites.Periods.Uniformization.ModularJ.ModularForms` |
 | 上流の型と公理 | `bash scripts/cloud.sh bridge env lean --stdin < scripts/modular-j.lean.in` |
 | 既存部分のビルド・公理表示・再検査 | `bash scripts/cloud.sh check` |
 | 最終判定 | `bash scripts/cloud.sh finish` |
 
 既定は LEAN_NUM_THREADS=1。メモリに余裕があるときだけ並列度を上げる。全検査と他の Lean プロセスを並走させない。上流の全解答を一括でビルドしない。check の公理表示は目視で確認する。新しいモジュールは集約 import または Bridge の対象と replay リストに加える。
 
-完成時には Bridge/Final.lean を Lean ライブラリ Final として Bridge/lakefile.toml に登録し、`theorem S3xS3.exists_k_trivial : S3xS3.Target` を証明する。finish は現行検証に加えて Statement.lean の SHA-256、Final の再検査、定理の型と依存公理を検査する。許す公理は propext、Classical.choice、Quot.sound のみ。v0.2 では Final がないため finish は失敗するのが正しい。合否だけで証明内容のレビューを省略しない。
+完成時には Bridge/Final.lean を Lean ライブラリ Final として Bridge/lakefile.toml に登録し、`theorem S3xS3.exists_k_trivial : S3xS3.Target` を証明する。finish は現行検証に加えて Statement.lean の SHA-256、Final の再検査、定理の型と依存公理を検査する。許す公理は propext、Classical.choice、Quot.sound のみ。現段階では Final がないため finish は失敗するのが正しい。合否だけで証明内容のレビューを省略しない。

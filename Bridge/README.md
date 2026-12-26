@@ -1,6 +1,6 @@
 # 正則体積形式の標準積への移送
 
-2026-12-26 / v0.1
+2026-12-26 / v0.3
 
 [研究方針](../research/PLAN.md)・[目標命題](../S3xS3/Statement.lean)・[移送](Transport.lean)
 
@@ -13,6 +13,8 @@
 上流は [Apache 2.0](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/LICENSE)。移送には上記二モジュールを依存として読み込む。上流の問題文や六次元球面の解答モジュールは import しない。この追加の依存はリポジトリ直下のビルドから独立している。
 
 `target_iff_atlas` はさらに座標関数の条件まで展開する。[Continuation](Continuation.lean) は局所の重さ三の式と共通極限を入力に、原始関数の周回・六周回の閉性を示し、非自明性の仮定の下で標識付きの族を得る。
+
+[MarkedCover](MarkedCover.lean) 以下では、正規化モジュラー関数の一意化と mathlib の Ramanujan の微分公式から六値を避ける有理型座標を作る。[Frames](Frames.lean) の `Marking.parameter` は六つの周回に対応する尖点の局所表示を与える。これを [Primitives](Primitives.lean) で得た正則平方根と組み合わせ、`Cusp` の符号と極限を証明するのが次の課題である。
 
 ## 検証手順
 
