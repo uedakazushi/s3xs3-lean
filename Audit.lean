@@ -1,6 +1,7 @@
 import S3xS3
 
 #print S3xS3.Target
+#print axioms IndependentVolumeCheck.compare
 #print axioms S3xS3.hasTrivialCanonicalBundle_iff_jacobianCocycle
 #print axioms S3xS3.formOfCoefficients_chartCoefficient
 #print axioms S3xS3.Decagon.product_eq_one
