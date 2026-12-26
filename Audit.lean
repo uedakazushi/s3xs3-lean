@@ -50,3 +50,5 @@ import S3xS3
 #print axioms S3xS3.Decagon.Belyi.scaled_covering
 #print axioms S3xS3.Decagon.regular_volume
 #print axioms S3xS3.Decagon.node_volume
+#print axioms S3xS3.Decagon.Dessin.Pattern.card_edges
+#print axioms S3xS3.Decagon.Dessin.Pattern.simultaneous

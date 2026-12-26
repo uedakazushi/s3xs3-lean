@@ -11,4 +11,5 @@ public import S3xS3.Decagon.Belyi
 public import S3xS3.Decagon.Cover
 public import S3xS3.Decagon.Scaled
 public import S3xS3.Decagon.Dessin
+public import S3xS3.Decagon.Rigidity
 public import S3xS3.Decagon.Jacobian
