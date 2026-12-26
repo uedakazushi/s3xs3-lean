@@ -46,5 +46,7 @@ import S3xS3
 #print axioms S3xS3.Decagon.Belyi.multiplicities
 #print axioms S3xS3.Decagon.Belyi.regular_card
 #print axioms S3xS3.Decagon.Belyi.regular_covering
+#print axioms S3xS3.Decagon.Belyi.scaled_card
+#print axioms S3xS3.Decagon.Belyi.scaled_covering
 #print axioms S3xS3.Decagon.regular_volume
 #print axioms S3xS3.Decagon.node_volume
