@@ -70,3 +70,5 @@ import S3xS3
 #print axioms S3xS3.Lifts.deform
 #print axioms S3xS3.Lifts.radial
 #print axioms S3xS3.Gluing.lift_section
+#print axioms S3xS3.Decagon.minors_wedge
+#print axioms S3xS3.Decagon.alternating_zero
