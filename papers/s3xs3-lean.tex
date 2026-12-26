@@ -101,6 +101,27 @@ $a_i$ 倍の標準体積形式を引き戻すと，連鎖律から任意の二�
 \code{Volume.lean} と \code{Transport.lean} の \code{target_iff_atlas}
 でこの同値を証明し，移送と実スカラーへの制限に\cite{six}の二モジュールを用いた．
 
+\subsection{固定した問題文との照合}
+\code{Statement.lean} の命題を別の書き方で確かめる．
+$X=S^3\times S^3$，$V=\C^3$ とする．\code{Independent.lean} は
+mathlib だけを読み込み，$X$ 上の $V$ をモデルとする複素解析アトラス，
+その実アトラスと標準積を行き来する二つの恒等写像の滑らかさ，および
+各点で零でない複素交代三形式 $\eta_x$ の存在を要求する．
+各 $p\in X$ に指定された通常のチャートを $c_p$ とし，
+$e_i$ を $V$ の標準基底とするとき，三形式の正則性は
+\[
+ z\longmapsto \eta_{c_p^{-1}(z)}
+ \bigl(Dc_p^{-1}(z)e_1,Dc_p^{-1}(z)e_2,Dc_p^{-1}(z)e_3\bigr)
+\]
+が $c_p$ の像の各点の近傍で解析的であることとする．
+
+固定命題では恒等写像に等しい一つの微分同相 $d$ を要求している．
+$d(d^{-1}x)=x$ より逆写像も恒等である．逆に両方向の滑らかさがあれば
+恒等全単射で微分同相が定まる．また複素モデルに境界はなく，拡張チャートは
+通常のチャートと同じ逆写像と同じ開いた像をもつ．この開集合上で
+$C^\omega$ 条件は各点の近傍での解析性と同値である．この二つの議論が
+\code{Comparison.lean} の \code{IndependentVolumeCheck.compare} である．
+
 \section{放物変換と原始関数}
 $U=\{t\in\C\mid\operatorname{Im}t>0\}$ とする．
 \begin{proposition}
@@ -248,11 +269,20 @@ $(m,m+1/2,m+1)$ の三枚（$-1\le m\le1$）に分ける．
 \code{Dessin.lean} はこの有限置換，連結性，辺の両端の像，
 一周の行列を検証する．
 
-別の記述に\cite{st}の命題1.1の多項式 $A=f_{\mathrm{ST}},B=2g_{\mathrm{ST}}$ を用いる．
-この節だけ記号 $A,B$ は多項式を表す．
+Schütt--Top\cite{st}の命題1.1（Iron，Shioda）で用いられる
+多項式を $A=f_{\mathrm{ST}}, B=2g_{\mathrm{ST}}$ と書く．
+この節だけの記号で
 \[
- D=4t^5+15t^4+38t^3+61t^2+62t+59,\quad
- 4A^3-B^2=-27D,\quad 3A'B-2AB'=1026.
+\begin{aligned}
+ A&=t^8+6t^7+21t^6+50t^5+86t^4+114t^3+109t^2+74t+28,\\
+ B&=2t^{12}+18t^{11}+90t^{10}+312t^9+816t^8+1692t^7+2832t^6\\
+  &\qquad{}+3864t^5+4272t^4+3746t^3+2517t^2+1167t+299,\\
+ D&=4t^5+15t^4+38t^3+61t^2+62t+59.
+\end{aligned}
+\]
+必要なのは係数の等式であり，楕円曲面の分類は用いない．直接計算で
+\[
+ 4A^3-B^2=-27D,\qquad 3A'B-2AB'=1026.
 \]
 従って $J=4A^3/(-27D)$ とすると $J-1=B^2/(-27D)$ であり，
 $J'=-4104 A^2B/(-27D)^2$ となる．三多項式は共通根をもたず，
@@ -1322,8 +1352,9 @@ $P(v/\|v\|^2)=Q(v)$ が $v\ne0$ で成立する．
 正則体積形式を標準積へ移す定理との接続である．
 
 \begin{thebibliography}{99}
+\raggedright
 \bibitem{volume} 『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』，
-研究草稿，定理1.1，§§2--6．
+研究草稿 v0.53.1，定理1.1，§§2--6．
 \href{https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex}{reids-fantasy, volume-sphere.tex}.
 \bibitem{mo} \href{https://mathoverflow.net/q/438252}{MathOverflow 438252},
 2023. \href{https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean}{Left to Solve, Lean statement}.
@@ -1344,7 +1375,7 @@ SphereSixComplex, ModularJ, ModularForms, Hurewicz, ComplexThreefoldHomology.
 \code{DegreeCollapseEmbeddedSphereRepresentative},
 \code{EmbeddedInternalSphereTube}, \code{FramedSurgerySmoothBoundary},
 \code{FramedSurgeryBoundaryPair}, \code{DegreeCollapseSurgeryPairHomology},
-\code{DegreeCollapseSurgeryPairConnectivity},\newline
+\code{DegreeCollapseSurgeryPairConnectivity},
 \code{SingularCohomologyFreeEvaluationLocal}.
 \bibitem{germs} \href{https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia}{deancureton/lean-proofs, Wikipedia},
 \code{CompactLocalDiffeomorph}, \code{ManifoldLocalInverse},
@@ -1357,7 +1388,7 @@ SphereSixComplex, ModularJ, ModularForms, Hurewicz, ComplexThreefoldHomology.
 \bibitem{dg} \href{https://github.com/deancureton/differential-geometry/blob/67e3631e3b8f532a31ac2375b2d50a4369044eec/DifferentialGeometry/External/CanonicalTopology/Topology/Homology/ManifoldCompactHomology.lean}{deancureton/differential-geometry},
 \code{ManifoldCompactHomology}, \code{RelativeEmpty}.
 \bibitem{st} M.~Schütt and J.~Top,
-\href{https://arxiv.org/abs/math/0510063}{Arithmetic of the $[19,1,1,1,1,1]$ fibration},
-Proposition 1.1.
+\href{https://arxiv.org/abs/math/0510063v1}{Arithmetic of the $[19,1,1,1,1,1]$ fibration},
+arXiv:math/0510063v1, Proposition 1.1.
 \end{thebibliography}
 \end{document}

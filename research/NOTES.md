@@ -16,16 +16,16 @@
 
 ## 既存ライブラリの利用と候補
 
-基準は [sphere-six-complex の固定版](https://github.com/deancureton/sphere-six-complex/tree/b783b990d46c5f5ce02a4ecbbb2c02408b452cde) の [lakefile](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/lakefile.toml)。Lean `v4.35.0-rc3`、mathlib `6b7abb3c7686292736be2955bd3eb9ebf63b456a`、DifferentialGeometry `67e3631e3b8f532a31ac2375b2d50a4369044eec`、[SmoothSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia) `613af5fc94f43562c18d4e9ae8936beebaaf1b29`。[Bridge](../Bridge/) でアトラス移送、実スカラーへの制限、Cayley 変換、平方根、正規化モジュラー関数の一意化を直接使用した。以下のその他の宣言は候補で、組合せの検証は残る。
+基準は [sphere-six-complex の固定版](https://github.com/deancureton/sphere-six-complex/tree/b783b990d46c5f5ce02a4ecbbb2c02408b452cde) の [lakefile](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/lakefile.toml)。Lean `v4.35.0-rc3`、mathlib `6b7abb3c7686292736be2955bd3eb9ebf63b456a`、DifferentialGeometry `67e3631e3b8f532a31ac2375b2d50a4369044eec`、[SmoothSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia) `613af5fc94f43562c18d4e9ae8936beebaaf1b29`。[Bridge](../Bridge/) でアトラス移送、実スカラーへの制限、Cayley 変換、平方根、正規化モジュラー関数の一意化を直接使用した。以下の表には別の証明経路で使える候補も残している。実際に接続した宣言は各節と原稿に挙げる。
 
-| 作業 | 先に試すモジュールまたは宣言 | この問題で補う箇所 |
+| 作業 | 関連モジュールまたは宣言 | この問題で補う箇所 |
 | --- | --- | --- |
 | 問題文と移送 | `ChallengeDefs.lean` の `SmoothlyCompatible`、`ForMathlib.Geometry.Manifold.AtlasTransport` の `isManifold_transportChartedSpace`、`linearRechart_chartAt` | 積モデル、三形式の移送、複素解析アトラス |
 | 正則な商と貼り合わせ | `ForMathlib.Geometry.Manifold.Gluing` の `Atlas`、`ClosedRelation`、`Compatibility`、`Quotient` の `Manifold`、`Topology`、`DeckFundamentalGroup` | 各作用の自由性・固有性、貼り合わせのグラフの閉性、形式の降下 |
 | 解析 | `ForMathlib.Analysis.Complex.AnalyticSquareRoot` の `exists_analyticOnNhd_sq_eq`、mathlib の `DifferentiableOn.isExactOn_ball`、Cayley 変換 | 上半平面での二回の原始関数、尖点での有界性 |
 | 基本群とホモロジー | `VanKampen`、`ForMathlib.AlgebraicTopology.SingularHomology.MayerVietoris` の `ExactSequence`、`MapNaturality` | 基点と向き、六つのループと第七の周回の具体的な語 |
 | トーラスと境界 | `SphereSixComplex.Prerequisites.Topology` 以下の `Torus.FourTorusHomology`、`MappingTorus.WangSequence`、`FixedLoopSweep`、`BouquetEulerCharacteristic` | $H_2(T^4)$ の外積との自然な同定、積トーラス、メリディアンの差。ランクだけの定理では不足 |
-| 滑らかな手術 | 同じ `Topology` 以下の `Manifold.PoincareDuality`、`PoincareUniversalCoefficients`、`Sphere.Recognition` と下記の `Wikipedia` 各モジュール | 一つの原始球面の切除と逆手術。既存の球面判定の入力は手術後に作る |
+| 滑らかな手術 | 同じ `Topology` 以下の `Manifold.PoincareDuality`、`PoincareUniversalCoefficients`、`Sphere.Recognition` と下記の `Wikipedia` 各モジュール | 原始類を表す球面の手術、手術後の球面の判定と逆手術 |
 
 **最初の互換性試験**　別の Lean プロジェクト [jacobian-challenge](https://github.com/mrdouglasny/jacobian-challenge/tree/8ce1ec28aed1c78b3b39d0bae26e2858c82f5143/Jacobians/RiemannSurface) の `GenusZeroBackward`、`GenusZeroForward`、`DegreeOneGenusZero` に `genus_eq_zero_of_simplyConnectedSpace`、`exists_degreeOne_of_genus_zero`、`degreeOne_equiv_projectiveLine` がある。最後は因子の条件も必要。この三モジュールの静的 import を追うと Jacobians 108、KirovDolbeault 305 モジュールに達し、Lean は v4.30.0。範囲内に未証明箇所もあるが、当該定理への依存を意味しない。上流の [公理検査](https://github.com/mrdouglasny/jacobian-challenge/blob/8ce1ec28aed1c78b3b39d0bae26e2858c82f5143/docs/axiom-report.txt) は関連定理のもの。共通版で三宣言を個別に検査するまでは依存に加えない。まず既に導入した六次元球面プロジェクトのモジュラー関数を用いる。
 
@@ -45,11 +45,11 @@ n=(1,1,1,1,1,19),\quad
 A_i x=x+n_i\det(v_i,x)v_i .
 $$
 
-最初の五つの $v_i$ の表す頂点で右の辺を左へ移す。残りの頂点は一軌道で、$A_1\cdots A_5=\left(\begin{smallmatrix}1&-19\\0&1\end{smallmatrix}\right)$。六つの端を埋めると頂点6、辺5、面1で、辺の像は木になる。**証明課題**は辺の両側の座標、端の帯と一本の円周、自由で固有不連続な作用と基本領域、正向きの周回と積の順序。行列の積が単位であるだけではこれらは出ない。一般の多角形定理の代わりに五対の半円領域の交わりを調べ、貼った曲面で直接解析接続する方法も使える。
+最初の五つの $v_i$ の表す頂点で右の辺を左へ移す。残りの頂点は一軌道で、$A_1\cdots A_5=\left(\begin{smallmatrix}1&-19\\0&1\end{smallmatrix}\right)$。六つの端を埋めると頂点6、辺5、面1で、辺の像は木になる。**多角形から直接証明する場合の課題**は辺の両側の座標、端の帯と一本の円周、自由で固有不連続な作用と基本領域、正向きの周回と積の順序。行列の積が単位であるだけではこれらは出ない。一般の多角形定理の代わりに五対の半円領域の交わりを調べ、貼った曲面で直接解析接続する方法も使える。
 
-**標識の短縮案**　[有限置換](../S3xS3/Decagon/Dessin.lean) は五枚の扇と三枚の外側の三角形の24本の向き付き辺に対して、巡回、対合、連結性、端の分解と各端の帰還行列を検証する。辺の対応は両端の原始ベクトルで符号を許し、幅19の帰還は符号まで固定した。これで作用の固有性や基本領域の証明は済まない。
+**採用した標識の構成**　[有限置換](../S3xS3/Decagon/Dessin.lean) は五枚の扇と三枚の外側の三角形の24本の向き付き辺に対して、巡回、対合、連結性、端の分解と各端の帰還行列を検証する。辺の対応は両端の原始ベクトルで符号を許し、幅19の帰還は符号まで固定した。有限置換だけでは作用の固有性や基本領域は得られない。これらを前提とせず、次の有理関数による被覆を用いる。
 
-[Schütt–Top の命題1.1](https://arxiv.org/pdf/math/0510063) を用いて $J=4A^3/(-27D)$ とする。[有理関数の計算](../S3xS3/Decagon/Belyi.lean) では $A,B,D$ の根数と単純性、$J$ の有限部の臨界値、分子の重複度、分母との次数差19を Lean で確認した。[上流の exactNormalizedModularJUniformization](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Periods/Uniformization/ModularJ/ModularForms.lean) はビルドと公理検査を済ませた。楕円点を含む被覆には [Scaled](../S3xS3/Decagon/Scaled.lean) のスケール変数を用いる。[MarkedCover](../Bridge/MarkedCover.lean) の `Sheet` は $(E_4,2E_6)$ の持ち上げで、$T=1/x$ が `Marked` を満たす。導関数の計算と被覆の証明は原稿の標識の節を参照。
+[Schütt–Top の命題1.1](https://arxiv.org/pdf/math/0510063v1)（Iron、Shioda）の $f,g$ と五次式を $A=f,B=2g,D$ として $J=4A^3/(-27D)$ とする。[有理関数の計算](../S3xS3/Decagon/Belyi.lean) では $A,B,D$ の根数と単純性、$J$ の有限部の臨界値、分子の重複度、分母との次数差19を Lean で確認した。[上流の exactNormalizedModularJUniformization](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Periods/Uniformization/ModularJ/ModularForms.lean) はビルドと公理検査を済ませた。楕円点を含む被覆には [Scaled](../S3xS3/Decagon/Scaled.lean) のスケール変数を用いる。[MarkedCover](../Bridge/MarkedCover.lean) の `Sheet` は $(E_4,2E_6)$ の持ち上げで、$T=1/x$ が `Marked` を満たす。導関数の計算と被覆の証明は原稿の標識の節を参照。
 
 [SheetAction](../Bridge/SheetAction.lean) は正則値上で経路を持ち上げ、生成元の推移性を示す。[CuspCoordinates](../Bridge/CuspCoordinates.lean) の `Chart` は逆数座標の尖点での正則な局所表示を記録する。[Rigidity](../S3xS3/Decagon/Rigidity.lean) と [Marking](../Bridge/Marking.lean) が二置換を同時に同定し、五つの単純極の順序も定める。[Frames](../Bridge/Frames.lean) の `Marking.base` は辺番号6のシートで、`Marking.parameter` が六端を与える。右作用は前合成、巡回・対合はそれぞれ `modularOne`・`modularTwo` の逆元、端をたどる置換は $z\mapsto z-1$。正の周回には `conjugate` の正の平行移動を使う。`Marking.stabilizer` は符号を許した安定化群の記述である。
 
