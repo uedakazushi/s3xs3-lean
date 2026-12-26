@@ -1,6 +1,6 @@
 name = "S3xS3Bridge"
 version = "0.1.0"
-defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods"]
+defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular"]
 
 [[require]]
 name = "s3xs3"
@@ -64,3 +64,6 @@ name = "BaseCover"
 
 [[lean_lib]]
 name = "Periods"
+
+[[lean_lib]]
+name = "Regular"
