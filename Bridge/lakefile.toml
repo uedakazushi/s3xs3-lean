@@ -1,6 +1,6 @@
 name = "S3xS3Bridge"
 version = "0.1.0"
-defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover"]
+defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction"]
 
 [[require]]
 name = "s3xs3"
@@ -22,3 +22,6 @@ name = "Continuation"
 
 [[lean_lib]]
 name = "MarkedCover"
+
+[[lean_lib]]
+name = "SheetAction"

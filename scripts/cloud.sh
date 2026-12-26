@@ -41,7 +41,7 @@ case ${1:-check} in
     core env lean Audit.lean
     core env leanchecker -v S3xS3
     bridge build
-    bridge env leanchecker -v Transport Primitives Continuation MarkedCover
+    bridge env leanchecker -v Transport Primitives Continuation MarkedCover SheetAction
     if [[ ${1:-} == finish ]]; then
       echo '4385fe67650eec53cecafb6d1428cf842945ce95c2273ed76691b9b4d5077874  S3xS3/Statement.lean' | sha256sum -c -
       bridge build Final
