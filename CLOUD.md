@@ -1,6 +1,6 @@
 # Cloud Codex から存在定理を証明する
 
-2026-12-26 / v0.3　[方針](research/PLAN.md)・[数学の対応表](research/NOTES.md)・[固定した命題](S3xS3/Statement.lean)
+2026-12-26 / v0.4　[方針](research/PLAN.md)・[数学の対応表](research/NOTES.md)・[固定した命題](S3xS3/Statement.lean)
 
 ## 環境の設定
 
@@ -35,7 +35,7 @@ Lean と両方の manifest の固定リビジョンを共有し、Lake のパス
 | 用途 | リポジトリ直下から実行 |
 | --- | --- |
 | 本体の一部 | `bash scripts/cloud.sh core build S3xS3.Decagon.Belyi` |
-| 外部依存を含む部分 | `bash scripts/cloud.sh bridge build Continuation` |
+| 外部依存を含む部分 | `bash scripts/cloud.sh bridge build Nontrivial` |
 | 一意化の上流定理 | `bash scripts/cloud.sh bridge build SphereSixComplex.Prerequisites.Periods.Uniformization.ModularJ.ModularForms` |
 | 上流の型と公理 | `bash scripts/cloud.sh bridge env lean --stdin < scripts/modular-j.lean.in` |
 | 既存部分のビルド・公理表示・再検査 | `bash scripts/cloud.sh check` |

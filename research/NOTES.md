@@ -1,6 +1,6 @@
 # 正則体積形式の形式化　数学と実装の対応
 
-2026-12-26 / v0.3　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
+2026-12-26 / v0.4　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
 
 ## 目標を固定する
 
@@ -59,11 +59,11 @@ $$
  f(t)^2=\frac{T'(t)^3}{\prod_{i=1}^6(T(t)-a_i)} .
 $$
 
-$T$ の一位の極では分子・分母の極の次数はともに六で相殺する。他の内点でも右辺は正則単元。尖点を無限遠に移した枠で $q=\exp(2\pi i t/n_i)$ とすると $T-a_i$ は $q$ の単元倍で、右辺の位数は二。従って上半平面での平方根は各尖点で一次に消え、正の冪単持ち上げで符号の指標は生成元ごとに自明になる。これを示して $f(Mt)=(ct+d)^3 f(t)$ を得る。
+$T$ の一位の極では分子・分母の極の次数はともに六で相殺する。他の内点でも右辺は正則単元。尖点を無限遠に移した枠で $q=\exp(2\pi i t/n_i)$ とすると $T-a_i$ は $q$ の単元倍で、右辺の位数は二。従って上半平面での平方根は各尖点で一次に消え、正の冪単持ち上げで符号の指標は生成元ごとに自明になる。[FourierRoot](../Bridge/FourierRoot.lean) で `Root.expansion` と `Root.weight` を証明した。従って $f(Mt)=(ct+d)^3 f(t)$ で、生成群に負の単位行列は入らない。
 
 ### 2　二つの原始関数と整数拡大
 
-[Primitives](../Bridge/Primitives.lean) の `Marked.exists_primitives` は、上半平面上で各点が単純極か、正則で導関数非零かつ六値を避けるという局所仮定から、極での相殺・平方根・以下の二段の原始関数を与える。`PrimitiveData.nonzero_projection` は任意の積分定数に対する射影の非消滅を示す。座標と原始関数の同時存在は `Sheet.exists_marked_primitives` で証明済み。尖点の符号と極限、コンパクト化による定数性は未証明。
+[Primitives](../Bridge/Primitives.lean) の `Marked.exists_primitives` は、上半平面上で各点が単純極か、正則で導関数非零かつ六値を避けるという局所仮定から、極での相殺・平方根・以下の二段の原始関数を与える。`PrimitiveData.nonzero_projection` は任意の積分定数に対する射影の非消滅を示す。座標と原始関数の同時存在は `Sheet.exists_marked_primitives` で証明済み。[CuspIntegrals](../Bridge/CuspIntegrals.lean) で $q$ の正則関数を積分し、[CuspLimits](../Bridge/CuspLimits.lean) で共通極限から六周回を閉じた。
 
 $dF=f(t)(t,1)^{\mathsf t}dt$ と $dh=\det(F,dF)$ を順に積分する。各尖点の枠で $F$ は定ベクトルと $O(q(1+|\log q|))$ の和。特に $F(A_i t)=A_i F(t)+k_i v_i$ で、極限 $F^{(i)}$ は $n_i\det(v_i,F^{(i)})=-k_i$ を満たす。$h$ の変化は微分してから同じ極限で定数を決めると
 
@@ -88,7 +88,7 @@ $(z,w)\mapsto(z,(ct+d)^{-1}w+L_{Mt}(C_i^1)z)$
 
 [Period](../S3xS3/Decagon/Period.lean) の `period_of_fixed` は各端の係数を幅で割って記録する。上の二つの周回式が定める六変換の合成に固定点があり、平行移動で全係数を消せないと仮定すると、規格化したパラメータの一意性と $\tau^2+\tau+5=0$ および非実性を与える。[Torus](../S3xS3/Decagon/Torus.lean) では格子全体の対応と商の同相、四つの円の積による標識とその変換を証明した。[Family](../S3xS3/Decagon/Family.lean) は連続な周期の下で、標識付きの底上の変動する格子による商を直積と同定する。これだけでは複素多様体の大域的な商は得られない。
 
-[Continuation](../Bridge/Continuation.lean) の `Cusp` は $g$ の一次分数変換の式、上半平面への写像、分母の非消滅、重さ三の等式、ある点列とその像での三原始関数の共通極限および極限が決める係数を記録する。コードの係数は本文の $k_i/n_i$ である。`fixed_from_six` はこの局所条件と微分方程式から六変換の閉性を証明する。`family_from_six` はさらに非自明性を仮定して標識付き上半平面での族と固有性を与える。
+[Continuation](../Bridge/Continuation.lean) の `Cusp` は $g$ の一次分数変換の式、上半平面への写像、分母の非消滅、重さ三の等式、ある点列とその像での三原始関数の共通極限および極限が決める係数を記録する。コードの係数は本文の $k_i/n_i$ である。`fixed_from_six` はこの局所条件と微分方程式から六変換の閉性を証明する。`family_from_six` はさらに非自明性を仮定して標識付き上半平面での族と固有性を与える。[CuspMaximum](../Bridge/CuspMaximum.lean) の `Invariant.zero` と [Nontrivial](../Bridge/Nontrivial.lean) の `Six.nontrivial` でこの仮定も解消し、`exists_marked_family` を得た。コンパクト化の構成には依存せず、切り詰めた基本領域と上半平面の最大値原理を用いる。尖点の計算と証明は原稿の最終節を参照。
 
 [Jacobian](../S3xS3/Decagon/Jacobian.lean) の `regular_volume` は三角型の正則座標変換の芽について三形式の変換則を証明した。`node_volume` は順序 $(q,z,x)$ で $dq\wedge dz\wedge dx/x=dx\wedge dy\wedge dz$ を $x\ne0$ で保証する。この式により中心にも使える係数候補が得られる。
 

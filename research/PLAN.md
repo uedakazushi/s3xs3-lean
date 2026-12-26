@@ -1,17 +1,17 @@
 # 研究方針　標準の球面の積の形式化
 
-2026-12-26 / v0.3　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
+2026-12-26 / v0.4　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
 
 ## Cloud Codex の再開点
 
-[検査と起動方法](../CLOUD.md)。Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target` は未証明。上流の `exactNormalizedModularJUniformization` を検査し、24枚の被覆・標識・正の冪単行列と六端の座標を構成した。再開時は次を実行する。
+[検査と起動方法](../CLOUD.md)。Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target` は未証明。[Nontrivial](../Bridge/Nontrivial.lean) の `exists_marked_family` は、同じモジュラー座標での六端の標識・符号・原始関数の極限・周期の非自明性を全て証明し、上半平面上の標識付きトーラス族を与える。再開時は次を実行する。
 
 ```sh
-bash scripts/cloud.sh bridge build Frames Continuation
-bash scripts/cloud.sh bridge env lean Frames.lean
+bash scripts/cloud.sh bridge build Nontrivial
+bash scripts/cloud.sh bridge env lean Nontrivial.lean
 ```
 
-[Frames](../Bridge/Frames.lean) の `Marking.parameter` と [MarkedCover](../Bridge/MarkedCover.lean) の `Sheet.primitives` から、同じ平方根と原始関数に対する六つの [Continuation](../Bridge/Continuation.lean) の `Cusp` を構成する。各枠で重さ三の変換を施した平方根が $q$ と正則単元の積になることを示し、正の符号と共通極限を得る。`factor` と `Marking.parameters` を全24枚に適用し、最大値原理で周期の非自明性を示す。残る幾何と位相は以下の順に接続する。
+次は `Six.periods`、`Six.action`、`Six.proj_frame` を [Torus](../S3xS3/Decagon/Torus.lean) の `period_transport`、`shear_lattice` と接続する。正の六行列の整数拡大を固定し、尖点枠の対数項を消す格子基底を実装する。底では `Sheet.x` の全ファイバーと軌道を同定し、上半平面上の正則な商を降下させる。残る幾何と位相は以下の順に接続する。
 
 ## 固有の目標と判定基準
 
@@ -19,8 +19,8 @@ bash scripts/cloud.sh bridge env lean Frames.lean
 
 ## 現状と優先順
 
-- 目標の定義、正則体積形式の座標判定、モデルから標準積への移送を Lean で確認した。上半平面での原始関数、六周回からの周期比、トーラスの同定、整数位相の代数部分は各入力の下で検証済み。[ノート](NOTES.md) に依存関係と不足する主張を示す。存在定理は未完成。
-- Schütt–Top の有理関数を重み付きの二変数被覆に拡張した。二生成元の同時共役を証明し、標識付きの座標、上半平面での平方根と原始関数、24枚の代表行列と射影的安定化群を Lean で得た。種数零の別実装は不要。次は尖点の展開と六周回に進む。
+- 目標の定義、正則体積形式の座標判定、モデルから標準積への移送を Lean で確認した。上半平面での原始関数、六周回からの周期比、標識付きトーラスの同定は無条件。整数位相の代数部分は指定した行列に対して検証済み。[ノート](NOTES.md) に依存関係と不足する主張を示す。存在定理は未完成。
+- Schütt–Top の有理関数を重み付きの二変数被覆に拡張した。二生成元の同時共役を証明し、標識付きの座標、上半平面での平方根と原始関数、24枚の代表行列と射影的安定化群を Lean で得た。種数零の別実装は不要。尖点展開、原始関数の周回、最大値原理から非実周期と上半平面上の族までを構成した。
 - 幅一の充填一つと幅19の二枚の交叉を扱う。周期の正則性と三形式の延長、Hausdorff 性・コンパクト性を示す。整数計算と特異ホモロジーの間に、ブーケの正確列、積トーラス、二切断の差を接続する。単連結性と Euler 数も証明する。
 - 仕上げは原始三次元球面の手術、上流の六次元球面の判定、逆手術の同一視。一般の六次元分類を再構築する前に既存宣言の仮定充足を試す。最後に全ビルドと目標の型・公理を監査する。
 

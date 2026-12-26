@@ -1,6 +1,6 @@
 # 標準の三次元球面の積と正則体積形式
 
-2026-12-26 / v0.3　進行中
+2026-12-26 / v0.4　進行中
 
 [Cloud Codex での環境設定・開始文・検証](CLOUD.md)　通常の検証は `bash scripts/cloud.sh check`、無条件の存在定理の最終判定は `bash scripts/cloud.sh finish`。先に環境のセットアップを行う。
 
@@ -20,7 +20,9 @@
 | 周期格子の変換、商ファイバーの標識付き同相 | [Torus](S3xS3/Decagon/Torus.lean) |
 | 変動する格子による商と局所自明化、射影の固有性 | [Family](S3xS3/Decagon/Family.lean) |
 | 指定した整数局所系の境界写像・巡回路の分解、外積の関係 | [Integral](S3xS3/Decagon/Integral.lean)・[Exterior](S3xS3/Decagon/Exterior.lean) |
-| 重さ三の変換則と共通極限からの六周回の閉性 | [Continuation](Bridge/Continuation.lean) |
+| 正則平方根の尖点での一次消滅と重さ三の変換則 | [Mobius](Bridge/Mobius.lean)・[FourierRoot](Bridge/FourierRoot.lean) |
+| 原始関数の展開、共通極限、六周回の閉性 | [CuspIntegrals](Bridge/CuspIntegrals.lean)・[CuspLimits](Bridge/CuspLimits.lean)・[Continuation](Bridge/Continuation.lean) |
+| 最大値原理による周期の非自明性、標識付き上半平面上のトーラス族の存在 | [CuspMaximum](Bridge/CuspMaximum.lean)・[Nontrivial](Bridge/Nontrivial.lean) |
 | 標識付き座標の平方根と原始関数（入力の存在は MarkedCover で証明） | [Primitives](Bridge/Primitives.lean) |
 | 正則体積形式をもつモデルと実微分同相から標準積への移送 | [Transport](Bridge/Transport.lean) |
 
@@ -33,13 +35,13 @@ lake exe cache get
 lake build
 lake env lean Audit.lean
 lake env leanchecker -v S3xS3
-(cd Bridge && lake exe cache get && lake build && lake env leanchecker -v Transport Primitives Continuation MarkedCover SheetAction CuspCoordinates Marking Frames)
+(cd Bridge && lake exe cache get && lake build && lake env leanchecker -v Transport Primitives Continuation MarkedCover SheetAction CuspCoordinates Marking Frames Mobius FourierRoot CuspIntegrals CuspLimits CuspMaximum Nontrivial)
 ```
 
 [Audit.lean](Audit.lean) は目標の展開と主要補題の依存公理を表示する。Bridge はビルド時に表示する。今回の検証は GitHub の固定コミットのソースを別途展開し、Lake の `--packages` でローカルパスを指定、必要な mathlib のキャッシュを取得して実行した。通常の Git による一括取得は未検証。Python 3 と SymPy による独立計算は `python3 scripts/volume_decagon.py`。Lean は出力ファイルや外部計算オラクルに依存しない。
 
 三形式は [Left to Solve, MO 438252](https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean) の定義を改変して使用した。原著者・変更点はソース冒頭、該当部分の利用条件は [Apache 2.0](third_party/Apache-2.0.txt) を参照。
 
-2026-12-26 の検査では、両ビルドと上記 22 モジュールの `leanchecker` による再検査に成功した。依存公理を表示した 76 宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
+2026-12-26 の検査では、両ビルドと上記 28 モジュールの `leanchecker` による再検査に成功した。依存公理を表示した 97 宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
 
 日本語草稿は直下で `latexmk papers/s3xs3-lean.tex` を実行する。LuaLaTeX、LuaTeX-ja と latexmk が必要。PDF と SyncTeX は `build/` に出力する。VS Code ではリポジトリ全体を開き LaTeX Workshop を使う。

@@ -1,6 +1,6 @@
 # 正則体積形式の標準積への移送
 
-2026-12-26 / v0.3
+2026-12-26 / v0.4
 
 [研究方針](../research/PLAN.md)・[目標命題](../S3xS3/Statement.lean)・[移送](Transport.lean)
 
@@ -14,7 +14,7 @@
 
 `target_iff_atlas` はさらに座標関数の条件まで展開する。[Continuation](Continuation.lean) は局所の重さ三の式と共通極限を入力に、原始関数の周回・六周回の閉性を示し、非自明性の仮定の下で標識付きの族を得る。
 
-[MarkedCover](MarkedCover.lean) 以下では、正規化モジュラー関数の一意化と mathlib の Ramanujan の微分公式から六値を避ける有理型座標を作る。[Frames](Frames.lean) の `Marking.parameter` は六つの周回に対応する尖点の局所表示を与える。これを [Primitives](Primitives.lean) で得た正則平方根と組み合わせ、`Cusp` の符号と極限を証明するのが次の課題である。
+[MarkedCover](MarkedCover.lean) 以下では、正規化モジュラー関数の一意化と mathlib の Ramanujan の微分公式から六値を避ける有理型座標を作る。[Frames](Frames.lean) の `Marking.parameter` は六つの周回に対応する尖点の局所表示を与える。[FourierRoot](FourierRoot.lean) で正則平方根の符号を定め、[CuspLimits](CuspLimits.lean) で `Cusp` の入力を構成した。[Nontrivial](Nontrivial.lean) の `exists_marked_family` は非自明性を証明して、標識付き上半平面上の族を与える。
 
 ## 検証手順
 
