@@ -32,7 +32,7 @@
 \title{六つの放物変換と正則体積形式\\
 \large 三次元球面の積に対する Lean 形式化の部分結果}
 \author{}
-\date{2026年12月26日\quad v0.9\quad 研究草稿}
+\date{2026年12月26日\quad v0.10\quad 研究草稿}
 \begin{document}
 \maketitle
 
@@ -51,7 +51,8 @@ Schütt--Top の多項式を二変数の不分岐被覆に拡張して，
 さらに特異二鎖を三境界で割った群に値を取るコサイクルを用い，
 整数第二ホモロジーが消えることを示した．開集合の有限被覆と
 各端の周期表示から Euler 数零を証明し，第三ホモロジーの整数基底二元を得た．
-各基底元は連続な三次元球面で表せる．
+原始類一つを枠付き三次元球面として実現し，これに沿う手術で
+単連結な滑らかな整数ホモロジー六次元球面を得た．
 標準の積への微分同相は未証明である．
 \end{abstract}
 
@@ -72,6 +73,8 @@ $K_X\simeq\mathcal O_X$ と $b_2=0,b_3=2$ を同時に要求する．
 \cite{morse}の有限生成性と\cite{dg}の次元評価を利用する．
 第\ref{sec:euler}節では\cite{six}のトーラスの計算と Mayer--Vietoris 完全列を
 使い，各層を付け加えたときの Euler 数の変化を求める．
+第\ref{sec:surgery}節では\cite{handles}の滑らかな埋め込みと手術を用い，
+共通のハンドル体に付随する二つの完全列と双対性から手術後の整数群を求める．
 
 \begin{proposition}
 目標命題は，次のデータの存在と同値である．複素解析アトラスをもつ
@@ -683,7 +686,7 @@ Hausdorff 性からこれらの和は閉であり，商全体に一致する．
 Lean では \code{Six.cusp_fillings}，\code{Six.fills}，
 \code{Six.core_openEmbedding}，\code{Six.core_dense} に続き
 \code{compact_volume_model} が無条件の構成を与える．
-整数位相との比較および標準積への実微分同相は残る．
+以下でこのモデルの整数位相を計算する．標準積への実微分同相が残る．
 \code{Six.target} はこの微分同相を仮定して目標へ移送する．
 
 \section{被覆への持ち上げと単連結性}
@@ -1125,7 +1128,66 @@ $e$ と $eg$ の接空間への射影の滑らかさから滑らかである．
 適用し，直交化できる．
 \end{proof}
 この補題と，コンパクト集合の近傍へのレトラクションを $N$ 全体に適用する
-部分は \code{InternalNormal} にある．標準積との実微分同相が残る．
+部分は \code{InternalNormal} にある．
+
+\section{原始類に沿う手術}\label{sec:surgery}
+\begin{theorem}
+$M$ の実多様体に滑らかな手術を一回施して，単連結なコンパクト
+六次元多様体 $Y$ で，すべての $k$ に対し
+$H_k(Y;\Z)\simeq H_k(S^6;\Z)$ となるものを得られる．
+\end{theorem}
+\begin{proof}
+前節の第一基底元を表す写像を取る．実モデル空間を線形同型で
+$\mathbb R^6$ に替え，単連結性とコンパクト性の下で\cite{handles}の
+三次元球面の埋め込み定理を適用する．この定理は Euclid 空間への
+埋め込みと管状レトラクションを使い，同じホモトピー類の滑らかな埋め込み
+$g$ を与える．従って基本類の像は変わらない．前節の法枠に沿って
+$eg$ を動かしレトラクションを適用する．内部管状近傍定理と
+$S^3$ のコンパクト性から，十分小さい一様半径を取れば，
+閉円板を含む近傍まで滑らかな貼り付け写像が得られる．
+半径を取り直した $S^3\times D^3$ を $D^4\times S^2$ で置き換え，
+\cite{handles}の滑らかな境界の構成で $Y$ を得る．二つの球面は
+ともに単連結なので，同じ文献の手術前後の単連結性の同値が適用できる．
+
+以下は整数係数とする．共通のハンドル体を $B$ とする．旧側の完全列に
+$H_4(M)=H_2(M)=0$ および $H_2(S^3)=H_1(S^3)=0$ を入れると
+\[
+ 0\longrightarrow H_4(B)\longrightarrow H_3(S^3)
+ \xrightarrow{g_*}H_3(M)\longrightarrow H_3(B)\longrightarrow 0,
+ \qquad H_2(B)=0 .
+\]
+$g_*$ は一つの元を第一基底元に移す．従って単射で
+$H_4(B)=0$，また $H_3(B)$ は第二基底元の像で生成される．
+新側の完全列に $H_4(S^2)=H_3(S^2)=0$ を入れると $H_4(Y)=0$ および
+\[
+ 0\longrightarrow H_3(Y)\longrightarrow H_3(B)
+ \xrightarrow{p} H_2(S^2)\longrightarrow H_2(Y)\longrightarrow 0
+\]
+を得る．$H_1(Y)=0$ より双対性と普遍係数定理で
+$\operatorname{Hom}(H_2(Y),\Z)\simeq H_4(Y)=0$．
+$p=0$ ならば $H_2(Y)\simeq\Z$ となり矛盾する．巡回群から
+$\Z$ への非零準同型は単射なので $H_3(Y)=0$ となる．
+
+ここで $H_2(Y)$ の自由性を仮定せずに $H^4(Y)=0$ を示す．
+特異鎖の境界を $\partial_i$ と書く．$H_3(Y)=0$ より
+$\operatorname{im}\partial_4=\ker\partial_3$ であり，商は自由群
+$\operatorname{im}\partial_3$ に同型である．従って境界の包含に
+引き戻しがあり，また $\operatorname{im}\partial_4$ 自身も自由なので
+像への全射に切断がある．合成して
+$\partial_4 s\partial_4=\partial_4$ となる $s:C_3\to C_4$ を得る．
+$H_4(Y)=0$ より任意の四次コサイクル $\varphi$ は $\ker\partial_4$ 上で
+消え，$\varphi=(\varphi s)\partial_4$ となる．こうして
+$H_2(Y)\simeq H^4(Y)=0$．次数 $0,5,6$ は連結性と双対性，
+六次を超える次数は\cite{dg}の次元評価から従う．
+\end{proof}
+
+\code{FramedTube} と \code{PrimitiveFace} が貼り付け球面を構成する．
+\code{HandlePair} が二つの完全列を扱う．\code{LocalDual} は
+直前のホモロジーが自由な場合に\cite{handles}の境界の分裂を
+\cite{six}の Kronecker 写像の単射性に接続する．
+\code{SurgeryDual} と \code{SurgeryModel} の \code{Six.surgery}
+で定理の結論を得た．$Y$ と標準球面の滑らかな同一視を逆手術に
+適用し，元の多様体を標準積と同一視する段階は未完である．
 
 \begin{thebibliography}{9}
 \bibitem{volume} 『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』，
@@ -1146,6 +1208,12 @@ SphereSixComplex, ModularJ, ModularForms, Hurewicz, ComplexThreefoldHomology.
 \bibitem{frames} \href{https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere}{deancureton/lean-proofs, NoExoticSixSphere},
 \code{CompactTubularRetraction}, \code{NormalProjection}, \code{SphereThreeProjectionFrame},
 \code{SmoothRangeOrthonormalization}.
+\bibitem{handles} \href{https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia}{deancureton/lean-proofs, Wikipedia},
+\code{DegreeCollapseEmbeddedSphereRepresentative},
+\code{EmbeddedInternalSphereTube}, \code{FramedSurgerySmoothBoundary},
+\code{FramedSurgeryBoundaryPair}, \code{DegreeCollapseSurgeryPairHomology},
+\code{DegreeCollapseSurgeryPairConnectivity},
+\code{SingularCohomologyFreeEvaluationLocal}.
 \bibitem{dg} \href{https://github.com/deancureton/differential-geometry/blob/67e3631e3b8f532a31ac2375b2d50a4369044eec/DifferentialGeometry/External/CanonicalTopology/Topology/Homology/ManifoldCompactHomology.lean}{deancureton/differential-geometry},
 \code{ManifoldCompactHomology}, \code{RelativeEmpty}.
 \bibitem{st} M.~Schütt and J.~Top,

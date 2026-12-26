@@ -1,6 +1,6 @@
 # 標準の三次元球面の積と正則体積形式
 
-2026-12-26 / v0.9　進行中
+2026-12-26 / v0.10　進行中
 
 [Cloud Codex での環境設定・開始文・検証](CLOUD.md)　通常の検証は `bash scripts/cloud.sh check`、無条件の存在定理の最終判定は `bash scripts/cloud.sh finish`。先に環境のセットアップを行う。
 
@@ -44,6 +44,8 @@
 | 七端の分離と周期格子、全体の Euler 数零、整数の第三ホモロジーの基底二元 | [EndStrata](Bridge/EndStrata.lean)・[AxisCharts](Bridge/AxisCharts.lean)・[ThinStrata](Bridge/ThinStrata.lean)・[BroadStrata](Bridge/BroadStrata.lean)・[BroadEuler](Bridge/BroadEuler.lean)・[ModelEuler](Bridge/ModelEuler.lean) |
 | 第二ホモトピー群の消滅、第三 Hurewicz 同型と原始三次類の連続な球面代表 | [MiddleSphere](Bridge/MiddleSphere.lean) |
 | コンパクト六次元多様体の管状レトラクション、埋め込まれた三次元球面の法枠 | [InternalNormal](Bridge/InternalNormal.lean) |
+| 原始三次類の枠付き埋め込みと手術用の閉円板座標 | [FramedTube](Bridge/FramedTube.lean)・[PrimitiveFace](Bridge/PrimitiveFace.lean) |
+| 共通のハンドル体と手術後の単連結な整数ホモロジー六次元球面 | [HandlePair](Bridge/HandlePair.lean)・[LocalDual](Bridge/LocalDual.lean)・[SurgeryDual](Bridge/SurgeryDual.lean)・[SurgeryModel](Bridge/SurgeryModel.lean) |
 | 正則体積形式をもつモデルと実微分同相から標準積への移送 | [Transport](Bridge/Transport.lean) |
 
 ## 再現
@@ -59,6 +61,6 @@ bash scripts/cloud.sh check
 
 三形式は [Left to Solve, MO 438252](https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean) の定義を改変して使用した。原著者・変更点はソース冒頭、該当部分の利用条件は [Apache 2.0](third_party/Apache-2.0.txt) を参照。
 
-2026-12-26 にコンパクト化までの `bash scripts/cloud.sh check` が成功した。その後、InternalNormal までの追加62モジュールも個別にビルドし `leanchecker` で再検査した。合計118モジュール、依存公理を表示した438宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
+2026-12-26 にコンパクト化までの `bash scripts/cloud.sh check` が成功した。その後、SurgeryModel までの追加68モジュールも個別にビルドし `leanchecker` で再検査した。合計124モジュール、依存公理を表示した459宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
 
 日本語草稿は直下で `latexmk papers/s3xs3-lean.tex` を実行する。LuaLaTeX、LuaTeX-ja と latexmk が必要。PDF と SyncTeX は `build/` に出力する。VS Code ではリポジトリ全体を開き LaTeX Workshop を使う。今回の確認は設定の点検とレシピ相当のコマンドによる組版までで、VS Code の UI は未操作。

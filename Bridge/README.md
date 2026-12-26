@@ -1,6 +1,6 @@
 # 正則体積形式の標準積への移送
 
-2026-12-26 / v0.9
+2026-12-26 / v0.10
 
 [研究方針](../research/PLAN.md)・[目標命題](../S3xS3/Statement.lean)・[移送](Transport.lean)
 
@@ -22,14 +22,16 @@
 
 [CoreEuler](CoreEuler.lean) では通常部分を凸開集合上で自明化した。[PeriodCuts](PeriodCuts.lean) では格子で割られる層を加えたときの変化を、各周期座標に沿う二つの開弧で計算する。[ThinStrata](ThinStrata.lean) と [BroadEuler](BroadEuler.lean) で節点も含めてこの計算を適用した。[ModelEuler](ModelEuler.lean) の `homology_volume_model` は単連結なコンパクト複素三次元多様体、正則体積形式と全次数の整数ホモロジーを与える。第三ホモロジーは自由で階数 2。[MiddleSphere](MiddleSphere.lean) では [lean-proofs の球面代表](https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere/IntegralSphereHomotopyClass.lean) を用いて基底元を連続写像で実現した。[InternalNormal](InternalNormal.lean) はコンパクトな多様体の管状レトラクションを取り、与えられた埋め込みの接空間への射影を用いて三次元球面上の内部法枠を構成する。
 
+[PrimitiveFace](PrimitiveFace.lean) では原始類の枠付き埋め込みを構成した。[HandlePair](HandlePair.lean) は共通のハンドル体の二つの完全列を使う。[LocalDual](LocalDual.lean) は上流の鎖複体の分裂と Kronecker 写像の単射性を結ぶ。[SurgeryDual](SurgeryDual.lean) と [SurgeryModel](SurgeryModel.lean) で手術後の滑らかな単連結整数ホモロジー六次元球面を得た。
+
 ## 検証手順
 
 リポジトリ直下で以下を行う。GitHub と mathlib キャッシュへの接続、固定版の Lean が必要。
 
 ```sh
 bash scripts/cloud.sh setup  # 初回
-bash scripts/cloud.sh bridge build MiddleSphere InternalNormal
-bash scripts/cloud.sh bridge env leanchecker -v ModelEuler MiddleSphere InternalNormal
+bash scripts/cloud.sh bridge build SurgeryModel
+bash scripts/cloud.sh bridge env leanchecker -v HandlePair LocalDual SurgeryDual SurgeryModel
 ```
 
 上流の manifest から依存版を固定し、相対依存 VanKampen のパスを新しい作業場所に合わせた。直下で共有する 9 依存のリビジョン一致を検査済み。固定版のローカル取得物を Lake の `--packages` で指定してビルドを確認した。上記の主要定理の `#print axioms` は `propext`、`Classical.choice`、`Quot.sound` のみ。外部ネットワークからの新規一括取得は未検証。
