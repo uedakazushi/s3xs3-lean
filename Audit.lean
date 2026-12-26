@@ -56,3 +56,6 @@ import S3xS3
 #print axioms S3xS3.Presentation.manifold
 #print axioms S3xS3.Presentation.volume
 #print axioms S3xS3.Presentation.exists_atlas
+#print axioms S3xS3.Change.symm
+#print axioms S3xS3.Change.local_map
+#print axioms S3xS3.Change.congr
