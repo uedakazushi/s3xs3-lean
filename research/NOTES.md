@@ -1,18 +1,18 @@
 # 正則体積形式の形式化　数学と実装の対応
 
-2026-12-26 / v0.11　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
+2026-12-27 / v1.0　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
 
 ## 目標を固定する
 
-最初に証明するのは、標準の滑らかな $S^3\times S^3$ に至る所消えない正則三形式をもつ複素構造が**一つ**存在すること。別稿定理 1.1 の存在部分に限る。$a(X)=1$、双有理型による区別、倉西環、正則接触形式、任意の捩れ群、$\partial\bar\partial$ 補題は最初の証明に含めない。
+[Final](../Bridge/Final.lean) で証明したのは、標準の滑らかな $S^3\times S^3$ に至る所消えない正則三形式をもつ複素構造が**一つ**存在すること。別稿定理 1.1 の存在部分に限る。$a(X)=1$、双有理型による区別、倉西環、正則接触形式、任意の捩れ群、$\partial\bar\partial$ 補題はこの定理の対象外である。
 
 - 標準積を実四次元 Euclid 空間の単位球面の二つのコピーの直積とし、積の滑らかなアトラスを固定する。複素モデルは `EuclideanSpace ℂ (Fin 3)` とする。構成した $X$ の複素解析アトラス、正則体積形式、実アトラスと標準積の間の `Diffeomorph` を一緒に与える。最後にアトラスと形式を標準積上へ移す。実モデルは別々のまま恒等微分同相を要求する。[移送の同値定理](../Bridge/Transport.lean) を Lean で証明した。
-- [MO 438252 の Lean 問題文](https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean) は単連結、コンパクト、複素次元三、標準束自明、**有理係数**の $b_2=0,b_3=2$ を要求する。末尾は未証明。[公開状況](https://lefttosolve.com/p/mo-438252) も参照。この型は独立の中間成果に使う。任意の宇宙レベルへの移送や係数の有理化は必要になった段階で行い、積への微分同相の証明を遅らせない。別稿定理 1.4 の $r>1$ も同じ Betti 数をもつので目標を置き換えられない。
+- [MO 438252 の Lean 問題文](https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean) は単連結、コンパクト、複素次元三、標準束自明、**有理係数**の $b_2=0,b_3=2$ を要求する。末尾は未証明。[公開状況](https://lefttosolve.com/p/mo-438252) も参照。この問題文から三形式の定義を移した。今回の Lean の定理は標準積に対するものであり、外部の問題文の任意の宇宙レベルへの移送や係数の有理化は扱わない。別稿定理 1.4 の $r>1$ も同じ Betti 数をもつので目標を置き換えられない。
 - [Correia の別問題の定義](https://github.com/Toolbloxindex/solved-problems/blob/v0.0.202612030013/results/mo-230655/statement.lean) と[解説](https://www.tomdco.com/research/v0.0.202612030006/mo-230655) に合わせ、座標の像に零を取らない正則関数 $a_i$ を置く。$g_{ji}=\phi_j\circ\phi_i^{-1}$ の定義域全体で
   $a_i(z)=a_j(g_{ji}(z))\det_{\mathbb C}Dg_{ji}(z)$
   を要求する。[Volume](../S3xS3/Volume.lean) でこれと接空間版の同値および相互の復元を証明した。問題文の定義を移して使い、未証明の外部問題は import しない。
 
-**検証範囲**　[README](../README.md) と [Audit](../Audit.lean) を参照。以下は別稿の $r=1$ に対する別証案である。Lean で証明できた部分の前提を明記する。元の別稿はこの短縮案に依存しない。
+**検証範囲**　[README](../README.md) と [Audit](../Audit.lean) を参照。以下は別稿の $r=1$ に対する別証と、比較のための他の計算方法である。元の別稿はこの短縮案に依存しない。
 
 ## 既存ライブラリの利用と候補
 
@@ -27,7 +27,7 @@
 | トーラスと境界 | `SphereSixComplex.Prerequisites.Topology` 以下の `Torus.FourTorusHomology`、`MappingTorus.WangSequence`、`FixedLoopSweep`、`BouquetEulerCharacteristic` | $H_2(T^4)$ の外積との自然な同定、積トーラス、メリディアンの差。ランクだけの定理では不足 |
 | 滑らかな手術 | 同じ `Topology` 以下の `Manifold.PoincareDuality`、`PoincareUniversalCoefficients`、`Sphere.Recognition` と下記の `Wikipedia` 各モジュール | 原始類を表す球面の手術、手術後の球面の判定と逆手術 |
 
-**最初の互換性試験**　別の Lean プロジェクト [jacobian-challenge](https://github.com/mrdouglasny/jacobian-challenge/tree/8ce1ec28aed1c78b3b39d0bae26e2858c82f5143/Jacobians/RiemannSurface) の `GenusZeroBackward`、`GenusZeroForward`、`DegreeOneGenusZero` に `genus_eq_zero_of_simplyConnectedSpace`、`exists_degreeOne_of_genus_zero`、`degreeOne_equiv_projectiveLine` がある。最後は因子の条件も必要。この三モジュールの静的 import を追うと Jacobians 108、KirovDolbeault 305 モジュールに達し、Lean は v4.30.0。範囲内に未証明箇所もあるが、当該定理への依存を意味しない。上流の [公理検査](https://github.com/mrdouglasny/jacobian-challenge/blob/8ce1ec28aed1c78b3b39d0bae26e2858c82f5143/docs/axiom-report.txt) は関連定理のもの。共通版で三宣言を個別に検査するまでは依存に加えない。まず既に導入した六次元球面プロジェクトのモジュラー関数を用いる。
+**最初の互換性試験**　別の Lean プロジェクト [jacobian-challenge](https://github.com/mrdouglasny/jacobian-challenge/tree/8ce1ec28aed1c78b3b39d0bae26e2858c82f5143/Jacobians/RiemannSurface) の `GenusZeroBackward`、`GenusZeroForward`、`DegreeOneGenusZero` に `genus_eq_zero_of_simplyConnectedSpace`、`exists_degreeOne_of_genus_zero`、`degreeOne_equiv_projectiveLine` がある。最後は因子の条件も必要。この三モジュールの静的 import を追うと Jacobians 108、KirovDolbeault 305 モジュールに達し、Lean は v4.30.0。範囲内に未証明箇所もあるが、当該定理への依存を意味しない。上流の [公理検査](https://github.com/mrdouglasny/jacobian-challenge/blob/8ce1ec28aed1c78b3b39d0bae26e2858c82f5143/docs/axiom-report.txt) は関連定理のもの。今回の証明には六次元球面プロジェクトのモジュラー関数を使い、この別プロジェクトは依存に加えていない。
 
 ## 解析側の短縮案
 
@@ -49,7 +49,7 @@ $$
 
 **採用した標識の構成**　[有限置換](../S3xS3/Decagon/Dessin.lean) は五枚の扇と三枚の外側の三角形の24本の向き付き辺に対して、巡回、対合、連結性、端の分解と各端の帰還行列を検証する。辺の対応は両端の原始ベクトルで符号を許し、幅19の帰還は符号まで固定した。有限置換だけでは作用の固有性や基本領域は得られない。これらを前提とせず、次の有理関数による被覆を用いる。
 
-[Schütt–Top の命題1.1](https://arxiv.org/pdf/math/0510063v1)（Iron、Shioda）の $f,g$ と五次式を $A=f,B=2g,D$ として $J=4A^3/(-27D)$ とする。[有理関数の計算](../S3xS3/Decagon/Belyi.lean) では $A,B,D$ の根数と単純性、$J$ の有限部の臨界値、分子の重複度、分母との次数差19を Lean で確認した。[上流の exactNormalizedModularJUniformization](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Periods/Uniformization/ModularJ/ModularForms.lean) はビルドと公理検査を済ませた。楕円点を含む被覆には [Scaled](../S3xS3/Decagon/Scaled.lean) のスケール変数を用いる。[MarkedCover](../Bridge/MarkedCover.lean) の `Sheet` は $(E_4,2E_6)$ の持ち上げで、$T=1/x$ が `Marked` を満たす。導関数の計算と被覆の証明は原稿の標識の節を参照。
+[Schütt–Top の命題1.1](https://arxiv.org/pdf/math/0510063v1)（Iron、Shioda）の $f,g$ と五次式を $A=f,B=2g,D$ として $J=4A^3/(-27D)$ とする。[有理関数の計算](../S3xS3/Decagon/Belyi.lean) では $A,B,D$ の根数と単純性、$J$ の有限部の臨界値、分子の重複度、分母との次数差19を Lean で確認した。[上流の exactNormalizedModularJUniformization](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Periods/Uniformization/ModularJ/ModularForms.lean) はビルドと公理検査を済ませた。楕円点を含む被覆には [Scaled](../S3xS3/Decagon/Scaled.lean) のスケール変数を用いる。[MarkedCover](../Bridge/MarkedCover.lean) の `Sheet` は $(E_4,2E_6)$ の持ち上げで、$T=1/x$ が `Marked` を満たす。導関数の計算と被覆の証明は原稿の標識の節を参照。標識は二生成元の同時共役まで決定した。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) との幅の照合には依存しない。
 
 [SheetAction](../Bridge/SheetAction.lean) は正則値上で経路を持ち上げ、生成元の推移性を示す。[CuspCoordinates](../Bridge/CuspCoordinates.lean) の `Chart` は逆数座標の尖点での正則な局所表示を記録する。[Rigidity](../S3xS3/Decagon/Rigidity.lean) と [Marking](../Bridge/Marking.lean) が二置換を同時に同定し、五つの単純極の順序も定める。[Frames](../Bridge/Frames.lean) の `Marking.base` は辺番号6のシートで、`Marking.parameter` が六端を与える。右作用は前合成、巡回・対合はそれぞれ `modularOne`・`modularTwo` の逆元、端をたどる置換は $z\mapsto z-1$。正の周回には `conjugate` の正の平行移動を使う。`Marking.stabilizer` は符号を許した安定化群の記述である。
 
@@ -141,20 +141,17 @@ $$
 
 ## 微分同相への最後の手術
 
-一般の六次元分類は使わず、原始的な三次元球面一本を手術する。以下の名前は上記固定版の [HopfProblem](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem)、[NoExoticSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere)、[SmoothSixDPoincare](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/SmoothSixDPoincare) 内にある。単連結な整数ホモロジー六次元球面の構成、および標準球面との微分同相を入力とする逆手術まで検証した。
+一般の六次元分類は使わず、原始的な三次元球面一本を手術する。手術とイソトピーには上記固定版の [HopfProblem](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem)、[NoExoticSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere)、[SmoothSixDPoincare](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/SmoothSixDPoincare) を使った。手術後の六次元球面の判定と逆手術を接続し、元のモデルと標準積の微分同相を構成した。
 
 1. [MiddleSphere](../Bridge/MiddleSphere.lean) の `Six.piTwo`、`Six.primitive_sphere` は第二・第三 Hurewicz 同型と `SmoothCube.integralClassRepresentative` による。[InternalNormal](../Bridge/InternalNormal.lean) の `Surgery.retraction` を `TripleParameters.exists_embedded_sphere_representative` に渡す。上流の `FramedRepresentative.exists_framed_face_of_embedding` は周囲の法束全体の枠を要求する。ここでは二つの接空間への射影の差から内部法枠を作り、`exists_embedded_internalSphereTube` へ直接渡す。[FramedTube](../Bridge/FramedTube.lean) と [PrimitiveFace](../Bridge/PrimitiveFace.lean) がこの方法で原始類の枠付き埋め込みを与える。
 2. [HandlePair](../Bridge/HandlePair.lean) の鍵は二つの完全列で同じ `SurgeryPairBody.Space` を使えること。交叉写像の計算が不要になる。[SurgeryDual](../Bridge/SurgeryDual.lean) で新側の接続写像の非消滅を双対性から得た。第二ホモロジーに捩れが残らないことには、第四コホモロジーを計算する際、低い全次数の自由性を要求すると循環する。[LocalDual](../Bridge/LocalDual.lean) の `cohomology_succ` は直前の次数だけの自由性を使う。[SurgeryModel](../Bridge/SurgeryModel.lean) の `Six.surgery` が実座標の選択から滑らかな手術と単連結性・全次数の整数ホモロジーまでを与える。証明は原稿の「原始類に沿う手術」。
 3. [EmbeddedBelt](../Bridge/EmbeddedBelt.lean) で $S^6$ 上のベルト球面と標準の二次元球面のホモトピーを得る。[InverseSurgery](../Bridge/InverseSurgery.lean) の `Surgery.inverse_surgery` では、これを上流の `TwoSpherePerturbation.exists_native_isotopy_of_two_sphere_homotopy` に渡す。芯上で一致しても、その近傍の微分同相はまだ決まらない。[SurgeryBelt](../Bridge/SurgeryBelt.lean) と [StraightCoordinates](../Bridge/StraightCoordinates.lean) が必要な一様半径までの一致を与える。
 4. [AmbientGerm](../Bridge/AmbientGerm.lean) の `deform` は近い二時刻の間で局所逆と滑らかな切断関数による時刻変更を使い、コンパクト性と区間の連結性でつなぐ。[TubeLinearization](../Bridge/TubeLinearization.lean) で法微分まで変形し、[BeltFrame](../Bridge/BeltFrame.lean) で `OrthogonalSecondHomotopy.rankFour_nullhomotopic` と直交化により定数まで縮める。
 5. [BeltCoordinates](../Bridge/BeltCoordinates.lean) と [AlignedSurgery](../Bridge/AlignedSurgery.lean) で、上流の `FramedSurgery.SmoothBoundaryData.oldPartial_target` により補集合を同一視し、得られた写像を芯まで両方向に延長する。第二因子の逆立体射影に入れるベクトルは mathlib の規格で二倍する。座標と重なりの式は原稿の「逆手術と標準積」。
+6. [Final](../Bridge/Final.lean) の `Six.product_diffeomorph` で [SmoothSixSphere.nonempty_diffeomorph](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean) を手術後の空間に適用する。有限個のチャートから第二可算性が従う。$h$ コボルディズム定理による球面との同相を [noExoticSixSpheres](https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere/Classification.lean) に渡すことで、手術のアトラスそのものに対する微分同相を得る。これを逆手術に渡し、`Six.product_of_real` で実六次元座標から複素座標を実数体上に制限したアトラスへ戻す。`Six.exists_six` と `Six.target` を用いると、モデルも微分同相も引数に残らない。
 
-## 実装順と終了条件
+## 固定した命題と依存の検査
 
-[Independent](../S3xS3/Independent.lean) は mathlib のみから目標を定式化する。[Comparison](../S3xS3/Comparison.lean) で固定した問題文と照合した。複素モデルは境界をもたないので、拡張チャートと通常のチャートの像は一致する。この像の開性と `contDiffOn_omega_iff_analyticOn` により、像上での $C^\omega$ 条件は各点の近傍での解析性と同値になる。標準積上の恒等写像の両方向の滑らかさを各々要求する。逆写像の恒等性は元の微分同相の点ごとの等式と右逆性から従う。未証明の入力は明示的な仮定として保持する。
+[Independent](../S3xS3/Independent.lean) は mathlib のみから目標を定式化する。[Comparison](../S3xS3/Comparison.lean) で固定した問題文と照合した。複素モデルは境界をもたないので、拡張チャートと通常のチャートの像は一致する。この像の開性と `contDiffOn_omega_iff_analyticOn` により、像上での $C^\omega$ 条件は各点の近傍での解析性と同値になる。標準積上の恒等写像の両方向の滑らかさを各々要求する。逆写像の恒等性は元の微分同相の点ごとの等式と右逆性から従う。
 
-1. 直下と Bridge を独立に再ビルドし、[検証手順](../README.md) の主要な宣言を調べる。一般の分類や束のライブラリを新設せず、個々の上流の仮定を照合する。
-2. 手術後の多様体に上流の [SmoothSixSphere.nonempty_diffeomorph](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean) を適用する。結果を逆手術に渡し、実座標の変更を合成する。
-3. 底の標識には [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の多項式と上流のモジュラー関数を採用し、上記の同時共役まで確認した。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) との幅の照合には依存しない。
-4. 十角形から正則体積形式をもつコンパクト三次元多様体まで、標識から整数位相まで、微分同相の認識までの三部分を独立にビルドする。途中で未解決の入力を構造体のフィールドや定理の仮定として公開する。仮定を全て構成できた時だけ存在定理とする。
-5. 固定した `lean-toolchain` と `lake-manifest.json` で `lake exe cache get`、`lake build`、最終定理の `#print axioms` を確認する。[上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) に従い、証明の依存全体を監査する。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。`sorryAx`、独自公理、`native_decide`、解答側から未証明の問題文への依存を除き、固定した問題文と最終定理の型も別に照合する。Lean の実行結果と、使用した参考実装の著者による検証報告は分けて記す。
+[検証手順](../CLOUD.md) の `bash scripts/cloud.sh finish` は本体と Bridge のビルドおよび再検査、[問題文](../S3xS3/Statement.lean) の SHA-256 と [Lean による型・公理の検査](../scripts/finish.lean.in) を行う。`python3 -B scripts/audit-final.py` は [独立命題への適用](../scripts/independent.lean.in) と [上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) による依存の監査を行う。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。上流の問題文 `Challenge` と全解答 `Solution` のどちらも import していないことを環境上で調べる。定義集 `ChallengeDefs` はホモロジー等のために使用する。

@@ -1,12 +1,14 @@
 # 標準の三次元球面の積と正則体積形式
 
-2026-12-27 / v0.12　最終検査中
+2026-12-27 / v1.0
 
-[Cloud Codex での環境設定・開始文・検証](CLOUD.md)　通常の検証は `bash scripts/cloud.sh check`、無条件の存在定理の最終判定は `bash scripts/cloud.sh finish`。先に環境のセットアップを行う。
+[研究方針](research/PLAN.md) · [数学と実装の対応](research/NOTES.md) · [原稿](papers/s3xs3-lean.tex) · [固定した目標](S3xS3/Statement.lean) · [六次元球面プロジェクトの利用](Bridge/README.md) · [検証手順](CLOUD.md)
 
-[研究方針](research/PLAN.md) · [数学と実装の対応](research/NOTES.md) · [部分結果の原稿](papers/s3xs3-lean.tex) · [目標命題](S3xS3/Statement.lean) · [六次元球面プロジェクトの利用](Bridge/README.md)
+標準の滑らかな $S^3\times S^3$ 上に、至る所消えない正則三形式をもつ複素構造が存在する。[Final](Bridge/Final.lean) の **`S3xS3.exists_k_trivial : S3xS3.Target`** はこれを追加の仮定なしで証明する。
 
-標準の滑らかな $S^3\times S^3$ に、至る所消えない正則三形式をもつ複素構造が存在する、という [reids-fantasy 別稿](https://github.com/uedakazushi/reids-fantasy/blob/main/papers/volume-sphere.tex) 定理 1.1 の存在部分を Lean 4 で証明する。原論文は同リポジトリ、形式化と十角形による短縮案はこちらを正本とする。[Final](Bridge/Final.lean) で **`S3xS3.exists_k_trivial : S3xS3.Target`** を追加の仮定なしで証明し、個別にビルド・再検査した。全検査と独立照合は[研究方針](research/PLAN.md)参照。
+これは [reids-fantasy 別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex) 定理 1.1 の存在部分に当たる。原論文は同リポジトリ、十角形を使う別証と Lean 形式化はこちらを正本とする。原始三次類に沿う手術と既存の六次元球面の判定定理、逆手術から標準積への実微分同相を構成した。
+
+[独立命題](S3xS3/Independent.lean) は二つの単位球面の積上で、恒等写像の両方向の滑らかさと通常のチャートでの三形式の解析性を直接要求する。目標や構成を読み込まずに記述し、[固定命題との同値](S3xS3/Comparison.lean) を Lean で証明した。検証結果とコマンドは[再現](#再現)にまとめた。
 
 | 検証した部分 | ソース |
 | --- | --- |
@@ -56,17 +58,20 @@
 
 ## 再現
 
-Lean `v4.35.0-rc3`。直下は mathlib だけに依存し、[Bridge](Bridge/) でのみ [sphere-six-complex](https://github.com/deancureton/sphere-six-complex) を読み込む。両方の manifest を固定した。elan と Git が必要。
+Lean `v4.35.0-rc3`。直下は mathlib だけに依存し、[Bridge](Bridge/) で [sphere-six-complex](https://github.com/deancureton/sphere-six-complex/tree/b783b990d46c5f5ce02a4ecbbb2c02408b452cde) を読み込む。二つの Lake manifest で依存を固定した。[環境の準備](CLOUD.md) に従い、リポジトリ直下で順に実行する。
 
 ```sh
-bash scripts/cloud.sh setup  # 初回
-bash scripts/cloud.sh check
+bash scripts/cloud.sh setup    # 初回。準備済みでパスが変わった場合は maintain
+bash scripts/cloud.sh finish
+python3 -B scripts/audit-final.py
 ```
 
-[Audit.lean](Audit.lean) は目標の展開と主要補題の依存公理を表示する。Bridge はビルド時に表示する。今回の検証は GitHub の固定コミットのソースを別途展開し、Lake の `--packages` でローカルパスを指定、必要な mathlib のキャッシュを取得して実行した。通常の Git による一括取得は未検証。Python 3 と SymPy による独立計算は `python3 scripts/volume_decagon.py`。Lean は出力ファイルや外部計算オラクルに依存しない。
+`finish` は本体23モジュールと Bridge の118モジュールをビルドし、計141モジュールを `leanchecker` で再検査した。[Audit](Audit.lean) と Bridge の `#print axioms` で確認した512宣言の依存公理はすべて許容範囲内だった。問題文の SHA-256 と [最終検査](scripts/finish.lean.in) の照合に合格し、定理の型は引数のない `S3xS3.Target`、依存公理は `propext`、`Classical.choice`、`Quot.sound` の三つだった。
+
+[独立照合](scripts/independent.lean.in) では上の同値を適用して独立命題を証明した。[監査](scripts/audit-final.py) は両証明から到達する 166,021 宣言をたどり、同じ三公理だけを確認した。読み込まれた13,853モジュールに上流の問題文 `Challenge` と全解答 `Solution` は含まれない。
+
+今回は固定コミットのソースと mathlib のキャッシュを再利用し、Lake の `--packages` でローカルパスを指定した。Linux のマッピング数上限への対処は [CLOUD.md](CLOUD.md#linux-のメモリマッピング上限) を参照。Python 3 と SymPy による整数計算の検算は `python3 scripts/volume_decagon.py`。Lean の証明はこの出力に依存しない。
 
 三形式は [Left to Solve, MO 438252](https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean) の定義を改変して使用した。原著者・変更点はソース冒頭、該当部分の利用条件は [Apache 2.0](third_party/Apache-2.0.txt) を参照。
 
-2026-12-26 にコンパクト化までの `bash scripts/cloud.sh check` が成功した。その後、InverseSurgery と Comparison までの追加84モジュールも個別にビルドし `leanchecker` で再検査した。合計140モジュール、依存公理を表示した510宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
-
-日本語草稿は直下で `latexmk papers/s3xs3-lean.tex` を実行する。LuaLaTeX、LuaTeX-ja と latexmk が必要。PDF と SyncTeX は `build/` に出力する。VS Code ではリポジトリ全体を開き LaTeX Workshop を使う。今回の確認は設定の点検とレシピ相当のコマンドによる組版までで、VS Code の UI は未操作。
+日本語草稿は直下で `latexmk papers/s3xs3-lean.tex` を実行する。LuaLaTeX、LuaTeX-ja と latexmk が必要。PDF と SyncTeX は `build/` に出力する。VS Code ではリポジトリ全体を開き LaTeX Workshop を使う。今回の確認は設定の点検、レシピ相当のコマンドによる組版と SyncTeX の両方向の照合までで、VS Code の UI は未操作。

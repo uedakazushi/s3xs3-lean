@@ -30,41 +30,48 @@
 \newcommand{\dd}{\mathrm d}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \title{六つの放物変換と正則体積形式\\
-\large 三次元球面の積に対する Lean 形式化の部分結果}
+\large 標準の三次元球面の積に対する Lean 形式化}
 \author{}
-\date{2026年12月26日\quad v0.11\quad 研究草稿}
+\date{2026年12月27日\quad v1.0\quad 研究草稿}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-標準の滑らかな $S^3\times S^3$ に正則体積形式をもつ複素構造を
-与える問題を考える．六つの放物変換に対し，二段の原始関数の
-極限と重さ三の変換則から，周期比が満たす二次式を導く．
-さらに整数局所系の一次の鎖とファイバーの外積に現れる関係を計算する．
-Schütt--Top の多項式を二変数の不分岐被覆に拡張して，
-上半平面での原始関数と六端の標識を得る．これらを Lean で証明した．
-尖点での展開と最大値原理から周期の非自明性が従う．
-これを用いて六点を除いた底上のトーラス族と正則体積形式を構成する．
-六つの特異ファイバーの充填と平滑点での貼り替えを行い，
-正則体積形式をもつコンパクト複素三次元多様体を Lean で構成した．
-普遍被覆への切断の構成により，この多様体が単連結であることを証明した．
-さらに特異二鎖を三境界で割った群に値を取るコサイクルを用い，
-整数第二ホモロジーが消えることを示した．開集合の有限被覆と
-各端の周期表示から Euler 数零を証明し，第三ホモロジーの整数基底二元を得た．
-原始類一つを枠付き三次元球面として実現し，これに沿う手術で
-単連結な滑らかな整数ホモロジー六次元球面を得た．
-手術の結果が標準球面に微分同相であるという仮定の下で，
-逆手術により元の多様体の標準積への微分同相を構成した．
+標準の滑らかな $S^3\times S^3$ に，至る所消えない正則三形式をもつ
+複素構造が存在することを Lean 4 で証明する．
+Schütt--Top の多項式を二変数の不分岐被覆に拡張し，六つの
+放物変換に対する二段の原始関数から非実の周期比を決定する．
+得られたトーラス族を六つの特異ファイバーで充填し，平滑点で
+貼り替えると，正則体積形式をもつコンパクト複素三次元多様体を得る．
+普遍被覆への切断と，特異二鎖を三境界で割った群に値を取る
+コサイクルから，単連結性と整数第二ホモロジーの消滅を示す．
+各層の周期表示により Euler 数零を証明し，第三ホモロジーの
+整数基底二元を得る．一方の基底元に沿う枠付き手術により
+単連結な整数ホモロジー六次元球面を作る．既存の六次元球面の判定定理を
+適用し，ベルト球面の管状座標を揃えて逆手術を行うと，
+元の多様体から標準積への微分同相が得られる．
 \end{abstract}
 
 \section{問題と既存の形式化}
 出発点は別稿\cite{volume}の定理1.1の存在部分である．
 MathOverflow の問題438252\cite{mo}は単連結なコンパクト複素三次元多様体上で
 $K_X\simeq\mathcal O_X$ と $b_2=0,b_3=2$ を同時に要求する．
-本稿では標準の二つの単位球面の積の滑らかな構造を固定する．
-有理 Betti 数だけでは $H_2$ の捩れを判定できないためである．
-目標命題を \code{S3xS3.Target} と書く．
-別稿の原証明とは独立に，必要な格子を標識付き十角形から得る方法を検討する．
+本稿では $S^n=\{x\in\mathbb R^{n+1}:\|x\|=1\}$ と書き，
+$S^3\times S^3$ に二つの単位球面の積の位相と滑らかな構造を固定する．
+
+\begin{theorem}\label{thm:main}
+標準の滑らかな $S^3\times S^3$ 上に複素三次元多様体の構造 $J$ と，
+各点で消えない正則三形式 $\eta$ が存在する．
+すなわち，$J$ の実アトラスと標準の積の間で恒等写像は両方向に滑らかであり，
+$K_{(S^3\times S^3,J)}\simeq\mathcal O_{(S^3\times S^3,J)}$ である．
+\end{theorem}
+
+有理 Betti 数だけでは $H_2$ の捩れを判定できない．本稿では整数係数で
+計算し，最後に実微分同相を構成する．形式命題は \code{S3xS3.Target}，
+対応する定理は \code{S3xS3.exists_k_trivial} である．対象は別稿の
+存在の主張に限り，複素構造の相互の非同型性や変形の剛性は扱わない．
+
+必要な格子を標識付き十角形から得る．
 楕円曲面の式は\cite{st}，モジュラー関数の商と被覆は\cite{six}に依拠する．
 この二つをつなぐ際に，スケール変数を残すことで楕円点での分岐を取り除き，
 三角形の有限置換の剛性を用いて周回の行列を決める．
@@ -78,6 +85,8 @@ $K_X\simeq\mathcal O_X$ と $b_2=0,b_3=2$ を同時に要求する．
 共通のハンドル体に付随する二つの完全列と双対性から手術後の整数群を求める．
 第\ref{sec:inverse}節では\cite{isotopy}の二次元球面のイソトピー定理と
 直交群の計算を用い，管状座標の芽を揃えて逆手術の写像を与える．
+第\ref{sec:final}節では\cite{recognition,classification}の球面の判定を適用し，
+手術後の滑らかな構造に対する微分同相を得る．
 
 \begin{proposition}
 目標命題は，次のデータの存在と同値である．複素解析アトラスをもつ
@@ -719,8 +728,8 @@ Hausdorff 性からこれらの和は閉であり，商全体に一致する．
 Lean では \code{Six.cusp_fillings}，\code{Six.fills}，
 \code{Six.core_openEmbedding}，\code{Six.core_dense} に続き
 \code{compact_volume_model} が無条件の構成を与える．
-以下でこのモデルの整数位相を計算する．標準積への実微分同相が残る．
-\code{Six.target} はこの微分同相を仮定して目標へ移送する．
+以下でこのモデルの整数位相を計算し，標準積への実微分同相を構成する．
+\code{Six.target} がこの微分同相を使って目標へ移送する．
 
 \section{被覆への持ち上げと単連結性}
 \begin{theorem}\label{simply}
@@ -1164,7 +1173,7 @@ $e$ と $eg$ の接空間への射影の滑らかさから滑らかである．
 部分は \code{InternalNormal} にある．
 
 \section{原始類に沿う手術}\label{sec:surgery}
-\begin{theorem}
+\begin{theorem}\label{thm:surgery}
 $M$ の実多様体に滑らかな手術を一回施して，単連結なコンパクト
 六次元多様体 $Y$ で，すべての $k$ に対し
 $H_k(Y;\Z)\simeq H_k(S^6;\Z)$ となるものを得られる．
@@ -1203,10 +1212,11 @@ $\Z$ への非零準同型は単射なので $H_3(Y)=0$ となる．
 
 ここで $H_2(Y)$ の自由性を仮定せずに $H^4(Y)=0$ を示す．
 特異鎖の境界を $\partial_i$ と書く．$H_3(Y)=0$ より
-$\operatorname{im}\partial_4=\ker\partial_3$ であり，商は自由群
-$\operatorname{im}\partial_3$ に同型である．従って境界の包含に
-引き戻しがあり，また $\operatorname{im}\partial_4$ 自身も自由なので
-像への全射に切断がある．合成して
+$\operatorname{im}\partial_4=\ker\partial_3$ であり，
+$C_3/\operatorname{im}\partial_4\simeq\operatorname{im}\partial_3$ は
+自由アーベル群である．従って包含 $\operatorname{im}\partial_4\hookrightarrow C_3$
+は左逆写像をもつ．また $\operatorname{im}\partial_4$ 自身も自由なので
+全射 $C_4\to\operatorname{im}\partial_4$ は切断をもつ．この二つを合成して
 $\partial_4 s\partial_4=\partial_4$ となる $s:C_3\to C_4$ を得る．
 $H_4(Y)=0$ より任意の四次コサイクル $\varphi$ は $\ker\partial_4$ 上で
 消え，$\varphi=(\varphi s)\partial_4$ となる．こうして
@@ -1222,7 +1232,6 @@ $H_2(Y)\simeq H^4(Y)=0$．次数 $0,5,6$ は連結性と双対性，
 で定理の結論を得た．
 
 \section{逆手術と標準積}\label{sec:inverse}
-$S^n$ を $\mathbb R^{n+1}$ の単位球面と書く．
 手術後の境界と標準球面の間に微分同相を一つ与えたときの
 逆手術を調べる．
 
@@ -1348,9 +1357,51 @@ $P(v/\|v\|^2)=Q(v)$ が $v\ne0$ で成立する．
 \code{SurgeryBelt} で実際の二つの埋め込みと対応させ，
 \code{InverseSurgery} の \code{inverse_surgery} で結論を得る．
 
-残るのは構成した $Y$ への六次元球面の判定定理の適用と，
-正則体積形式を標準積へ移す定理との接続である．
+\section{主定理の証明と形式命題の照合}\label{sec:final}
 
+\begin{proof}[定理\ref{thm:main}の証明]
+定理\ref{comp-model}の多様体を $M$ とする．定理\ref{simply}，
+定理\ref{thm:h2}および第\ref{sec:euler}節の計算を使い，
+定理\ref{thm:surgery}で $M$ から $Y$ を作る．$Y$ はコンパクト
+Hausdorff であり，実六次元の滑らかなチャートをもつ．コンパクト性から
+有限枚のチャートで覆え，各チャート領域の可算基を合わせれば
+第二可算性も従う．さらに $Y$ は単連結で，
+$H_k(Y;\Z)\simeq H_k(S^6;\Z)$ が全次数で成立する．
+
+従って\cite{recognition}の \code{SmoothSixSphere.nonempty_diffeomorph}
+の仮定がすべて満たされる．この定理ではまず整数ホモロジーの二つの
+実装を比較し，次数 $0,6$ を除く消滅を用いる．離れた二つの座標円板の
+内部を除くと，単連結性と基本類から，残りの部分の単連結性と一方の
+境界に対する相対ホモロジーの消滅が従う．次元が六以上なので
+$h$ コボルディズム定理を適用でき，二つの円板を境界で貼った表示を得る．
+これで $Y$ と $S^6$ の同相を得る．次に\cite{classification}の
+\code{noExoticSixSpheres} を使う．この定理の入力は与えられた
+滑らかな六次元多様体と標準球面との同相であり，結論の微分同相は
+その与えられた滑らかな構造に対するものである．従って手術に使った
+座標のままで命題\ref{prop:inverse}を適用できる．
+
+これにより $M$ から標準積への実微分同相を得た．実座標を
+$\C^3$ から $\mathbb R^6$ に移したときの実線形同型に対応する
+恒等微分同相を先に合成して，もとの複素チャートを実数体上で見た
+アトラスに戻す．この合成が \code{Six.product_diffeomorph} である．
+\code{Six.exists_six} によって得られる族について，この微分同相を
+\code{Six.target} に渡すと，第一節の移送により所要の複素構造と
+正則三形式を得る．
+\end{proof}
+
+\subsection{形式証明の検査}
+Lean \code{v4.35.0-rc3} と二つの Lake manifest で依存を固定した．
+入口は \code{Bridge/Final.lean} である．
+\code{bash scripts/cloud.sh finish} は本体と Bridge のビルドと
+\code{leanchecker} による再検査を行う．さらに問題文の SHA-256 と，
+定理の型が追加の引数をもたない \code{S3xS3.Target} であることを調べる．
+\code{python3 -B scripts/audit-final.py} は第一節の同値を適用して
+独立に記述した命題を導く．\cite{six}の検査器を用いて，両定理から
+型と証明項，帰納型の構成子と再帰子の規則をたどる．
+許容する公理は \code{propext}，\code{Classical.choice}，
+\code{Quot.sound} のみとする．
+
+\clearpage
 \begin{thebibliography}{99}
 \raggedright
 \bibitem{volume} 『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』，
@@ -1385,6 +1436,10 @@ SphereSixComplex, ModularJ, ModularForms, Hurewicz, ComplexThreefoldHomology.
 \code{DegreeCollapseTwoSphereHomotopyIsotopy}, \code{GLDeformation},
 \code{OrthogonalSecondHomotopy}, \code{SmoothHomotopyCollars},
 \code{SmoothConnectingCurve}.
+\bibitem{recognition} \href{https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean}{deancureton/sphere-six-complex, Sphere.Recognition},
+\href{https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/HomologyRecognition.lean}{Sphere.HomologyRecognition}.
+\bibitem{classification} \href{https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere/Classification.lean}{deancureton/lean-proofs, NoExoticSixSphere.Classification},
+\code{noExoticSixSpheres}.
 \bibitem{dg} \href{https://github.com/deancureton/differential-geometry/blob/67e3631e3b8f532a31ac2375b2d50a4369044eec/DifferentialGeometry/External/CanonicalTopology/Topology/Homology/ManifoldCompactHomology.lean}{deancureton/differential-geometry},
 \code{ManifoldCompactHomology}, \code{RelativeEmpty}.
 \bibitem{st} M.~Schütt and J.~Top,

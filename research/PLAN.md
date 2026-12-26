@@ -1,28 +1,25 @@
 # 研究方針　標準の球面の積の形式化
 
-2026-12-27 / v0.12　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
+2026-12-27 / v1.0　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[原稿](../papers/s3xs3-lean.tex)
 
-## Cloud Codex の再開点
+## 完了した目標と再検証
 
-[検査と起動方法](../CLOUD.md)。[Final](../Bridge/Final.lean) で追加仮定のない `S3xS3.exists_k_trivial : S3xS3.Target` を証明した。上流の [SmoothSixSphere.nonempty_diffeomorph](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean) を手術後に適用し、[逆手術](../Bridge/InverseSurgery.lean) と [実座標の変更](../Bridge/SurgeryModel.lean) を経て `Six.product_diffeomorph` を得た。`Six.exists_six`、`Six.target` から目標が従う。
+[検査と起動方法](../CLOUD.md)。[Final](../Bridge/Final.lean) の **`S3xS3.exists_k_trivial : S3xS3.Target`** は追加の仮定をもたない。標準の滑らかな $S^3\times S^3$ 上に、至る所消えない正則三形式をもつ複素構造を得た。固定した目標に未解決の入力はない。
 
-個別のビルド、`leanchecker -v Final`、型と公理の検査は成功。研究全体の完了判定には全体の再検査と [独立な定式化](../S3xS3/Independent.lean) への適用を確認する。
+上流の [SmoothSixSphere.nonempty_diffeomorph](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean) を手術後の多様体に適用し、[逆手術](../Bridge/InverseSurgery.lean) と [実座標の変更](../Bridge/SurgeryModel.lean) により `Six.product_diffeomorph` を得た。`Six.exists_six` でモデルを取り、`Six.target` で複素アトラスと形式を移した。
+
+固定した環境で以下の二つの検査に成功した。前者は全モジュールの再検査と閉じた型の照合、後者は [mathlib だけで独立に書いた命題](../S3xS3/Independent.lean) への [同値定理](../S3xS3/Comparison.lean) の適用と依存監査を行う。依存公理は `propext`、`Classical.choice`、`Quot.sound` のみ。再検証の際は [結果と手順](../README.md#再現) を参照する。
 
 ```sh
 bash scripts/cloud.sh finish
-bash scripts/cloud.sh bridge env lean --stdin <<'LEAN'
-import Final
-import S3xS3.Comparison
-example : IndependentVolumeCheck.assertion :=
-  IndependentVolumeCheck.compare.mp S3xS3.exists_k_trivial
-LEAN
+python3 -B scripts/audit-final.py
 ```
 
 ## 固有の目標と判定基準
 
-[reids-fantasy 別稿](https://github.com/uedakazushi/reids-fantasy/blob/main/papers/volume-sphere.tex) §§2–6 の $r=1$ を出発点に、[S3xS3.Target](../S3xS3/Statement.lean) を未証明の仮定なしで閉じる。標準の積への実微分同相が必要。最小 Betti 数だけでは捩れを排除できない。剛性・無限性・接触例はこの目標の範囲外。
+[reids-fantasy 別稿](https://github.com/uedakazushi/reids-fantasy/blob/main/papers/volume-sphere.tex) §§2–6 の $r=1$ を出発点に、[S3xS3.Target](../S3xS3/Statement.lean) を未証明の仮定なしで閉じた。標準の積への実微分同相が必要。最小 Betti 数だけでは捩れを排除できない。剛性・無限性・接触例はこの目標の範囲外。
 
-## 現状と優先順
+## 証明の構成
 
 - 目標の定義、正則体積形式の座標判定、モデルから標準積への移送を Lean で確認した。上半平面での原始関数、六周回からの周期比、標識付きトーラスの同定は無条件。整数位相の代数部分は指定した行列に対して検証済み。[ノート](NOTES.md) に依存関係と実装の選択を示す。
 - Schütt–Top の有理関数を重み付きの二変数被覆に拡張した。二生成元の同時共役を証明し、標識付きの座標、上半平面での平方根と原始関数、24枚の代表行列と射影的安定化群を Lean で得た。種数零の別実装は不要。尖点展開、原始関数の周回、最大値原理から非実周期と上半平面上の族までを構成した。六周回が所定の整数行列で作用すること、底の被覆、商への降下、射影の固有性、正則体積形式と尖点での周期の分離を証明した。

@@ -1,0 +1,30 @@
+import Final
+import S3xS3.Comparison
+
+/- Apply the proof to the independent statement, compiled in the core library
+without the construction. For a separate check, run from the repository root
+  bash scripts/cloud.sh bridge env lean --stdin < scripts/independent.lean.in
+-/
+namespace IndependentVolumeCheck
+
+#print S
+#print X
+#print V
+#print assertion
+#check compare
+#print axioms compare
+
+theorem verified : assertion := compare.mp S3xS3.exists_k_trivial
+
+#print axioms verified
+
+end IndependentVolumeCheck
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let imports := env.allImportedModuleNames
+  for name in #[`Challenge, `Solution] do
+    if imports.contains name then
+      throwError "Unexpected upstream import {name}"
+  logInfo m!"Checked {imports.size} imported modules. Challenge and Solution are absent."
