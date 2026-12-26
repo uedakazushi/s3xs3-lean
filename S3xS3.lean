@@ -19,3 +19,4 @@ public import S3xS3.Patch
 public import S3xS3.Gluing
 public import S3xS3.Lifts
 public import S3xS3.Decagon.Alternating
+public import S3xS3.Decagon.DualCycles
