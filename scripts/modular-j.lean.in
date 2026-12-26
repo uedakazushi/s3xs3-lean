@@ -1,0 +1,4 @@
+import SphereSixComplex.Prerequisites.Periods.Uniformization.ModularJ.ModularForms
+open SphereSixComplex.Periods.ExactNormalizedModularJTau
+#check exactNormalizedModularJUniformization
+#print axioms exactNormalizedModularJUniformization

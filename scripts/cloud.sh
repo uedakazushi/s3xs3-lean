@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+cache=$root/.lake/cloud
+cmp lean-toolchain Bridge/lean-toolchain
+version=$(sed 's/.*:v//' lean-toolchain)
+export PATH="$cache/lean-$version-linux/bin:$HOME/.elan/bin:$PATH"
+export LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-1}
+core() { lake --packages="$cache/core.json" "$@"; }
+bridge() (cd Bridge && lake --packages="$cache/bridge.json" "$@")
+if [[ ${1:-} == setup || ${1:-} == maintain ]]; then
+  mkdir -p "$cache"
+  if ! lean --version 2>/dev/null | grep -Fq "version $version,"; then
+    command -v zstd >/dev/null || { apt-get update && apt-get install -y zstd; }
+    tmp=$(mktemp -d "$cache/install.XXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    asset="lean-$version-linux"
+    curl -fsSL --retry 3 "https://github.com/leanprover/lean4/releases/download/v$version/$asset.tar.zst" -o "$tmp/lean.zst"
+    tar --zstd -xf "$tmp/lean.zst" -C "$tmp"
+    mv "$tmp/$asset" "$cache/"
+    hash -r
+  fi
+  python3 scripts/cloud_deps.py > "$cache/imports"
+  mapfile -t modules < "$cache/imports"
+  key=$(sha256sum lean-toolchain lake-manifest.json Bridge/lake-manifest.json "$cache/imports" "$cache/core.json" "$cache/bridge.json" | sha256sum)
+  if [[ $1 == setup || ! -f "$cache/ready" || $(cat "$cache/ready") != "$key" ]]; then
+    core exe cache get "${modules[@]}"
+    echo "$key" > "$cache/ready"
+  fi
+  lean --version
+  exit
+fi
+test -f "$cache/bridge.json" || { echo 'Run bash scripts/cloud.sh setup first' >&2; exit 2; }
+lean --version | grep -F "version $version,"
+case ${1:-check} in
+  core) shift; core "$@" ;;
+  bridge) shift; bridge "$@" ;;
+  check|finish)
+    core build
+    core env lean Audit.lean
+    core env leanchecker -v S3xS3
+    bridge build
+    bridge env leanchecker -v Transport Primitives Continuation
+    if [[ ${1:-} == finish ]]; then
+      echo '4385fe67650eec53cecafb6d1428cf842945ce95c2273ed76691b9b4d5077874  S3xS3/Statement.lean' | sha256sum -c -
+      bridge build Final
+      bridge env leanchecker -v Final
+      bridge env lean --stdin < scripts/finish.lean.in
+    fi ;;
+  *) echo 'Expected setup, maintain, core, bridge, check or finish' >&2; exit 2 ;;
+esac

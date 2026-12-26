@@ -1,6 +1,8 @@
 # 標準の三次元球面の積と正則体積形式
 
-2026-12-26 / v0.1　進行中
+2026-12-26 / v0.2　進行中
+
+[Cloud Codex での環境設定・開始文・検証](CLOUD.md)　通常の検証は `bash scripts/cloud.sh check`、無条件の存在定理の最終判定は `bash scripts/cloud.sh finish`。先に環境のセットアップを行う。
 
 [研究方針](research/PLAN.md) · [数学と実装の対応](research/NOTES.md) · [部分結果の原稿](papers/s3xs3-lean.tex) · [目標命題](S3xS3/Statement.lean) · [六次元球面プロジェクトの利用](Bridge/README.md)
 

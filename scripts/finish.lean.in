@@ -1,0 +1,17 @@
+import Final
+import Lean.Util.CollectAxioms
+
+#print S3xS3.Target
+#check S3xS3.exists_k_trivial
+example : S3xS3.Target := S3xS3.exists_k_trivial
+#print axioms S3xS3.exists_k_trivial
+
+open Lean in
+run_cmd do
+  let n := ``S3xS3.exists_k_trivial
+  let .thmInfo t ← getConstInfo n | throwError "Expected a theorem"
+  unless t.type.isConstOf ``S3xS3.Target do
+    throwError "Expected the literal closed statement S3xS3.Target"
+  for a in ← collectAxioms n do
+    unless #[``propext, ``Classical.choice, ``Quot.sound].contains a do
+      throwError "Unapproved axiom {a}"

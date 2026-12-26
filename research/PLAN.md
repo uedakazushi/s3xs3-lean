@@ -1,6 +1,17 @@
 # 研究方針　標準の球面の積の形式化
 
-2026-12-26 / v0.1　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
+2026-12-26 / v0.2　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
+
+## Cloud Codex の再開点
+
+[検査と起動方法](../CLOUD.md)。目標定理は Bridge/Final.lean の `S3xS3.exists_k_trivial : S3xS3.Target`。現在は未証明。最初に次を実行する。
+
+```sh
+bash scripts/cloud.sh bridge build SphereSixComplex.Prerequisites.Periods.Uniformization.ModularJ.ModularForms
+bash scripts/cloud.sh bridge env lean --stdin < scripts/modular-j.lean.in
+```
+
+上流の型・公理を確認し、Bridge/MarkedCover.lean で正則値部分の被覆と基点上の 24 枚の標識を扱う。Belyi.lean と Dessin.lean の分岐型の一致だけでは不足する。二生成元の置換を同じ全単射で同時に共役することを示し、被覆同型から Primitives.lean の入力まで進む。上流のビルドが阻まれる場合は先に有限置換の標識の一意性、または幅 19 の二切断差の整数計算を扱う。残る幾何と位相は以下の順に接続する。
 
 ## 固有の目標と判定基準
 
