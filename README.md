@@ -1,12 +1,12 @@
 # 標準の三次元球面の積と正則体積形式
 
-2026-12-26 / v0.11　進行中
+2026-12-27 / v0.12　最終検査中
 
 [Cloud Codex での環境設定・開始文・検証](CLOUD.md)　通常の検証は `bash scripts/cloud.sh check`、無条件の存在定理の最終判定は `bash scripts/cloud.sh finish`。先に環境のセットアップを行う。
 
 [研究方針](research/PLAN.md) · [数学と実装の対応](research/NOTES.md) · [部分結果の原稿](papers/s3xs3-lean.tex) · [目標命題](S3xS3/Statement.lean) · [六次元球面プロジェクトの利用](Bridge/README.md)
 
-標準の滑らかな $S^3\times S^3$ に、至る所消えない正則三形式をもつ複素構造が存在する、という [reids-fantasy 別稿](https://github.com/uedakazushi/reids-fantasy/blob/main/papers/volume-sphere.tex) 定理 1.1 の存在部分を Lean 4 で証明する。原論文は同リポジトリ、形式化と十角形による短縮案はこちらを正本とする。**`S3xS3.Target` は命題の定義で、まだ証明していない。**
+標準の滑らかな $S^3\times S^3$ に、至る所消えない正則三形式をもつ複素構造が存在する、という [reids-fantasy 別稿](https://github.com/uedakazushi/reids-fantasy/blob/main/papers/volume-sphere.tex) 定理 1.1 の存在部分を Lean 4 で証明する。原論文は同リポジトリ、形式化と十角形による短縮案はこちらを正本とする。[Final](Bridge/Final.lean) で **`S3xS3.exists_k_trivial : S3xS3.Target`** を追加の仮定なしで証明し、個別にビルド・再検査した。全検査と独立照合は[研究方針](research/PLAN.md)参照。
 
 | 検証した部分 | ソース |
 | --- | --- |
@@ -52,6 +52,7 @@
 | ベルトの同一視、手術後が標準球面であるという仮定の下での逆手術 | [EmbeddedBelt](Bridge/EmbeddedBelt.lean)・[SurgeryBelt](Bridge/SurgeryBelt.lean)・[InverseSurgery](Bridge/InverseSurgery.lean) |
 | 通常のチャートでの解析性と恒等写像の双方向の滑らかさによる独立命題、固定命題との同値 | [Independent](S3xS3/Independent.lean)・[Comparison](S3xS3/Comparison.lean) |
 | 正則体積形式をもつモデルと実微分同相から標準積への移送 | [Transport](Bridge/Transport.lean) |
+| 手術後の球面の判定、標準積への微分同相、固定した存在命題 | [Final](Bridge/Final.lean) |
 
 ## 再現
 

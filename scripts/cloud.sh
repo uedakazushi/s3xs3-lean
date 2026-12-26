@@ -8,7 +8,19 @@ version=$(sed 's/.*:v//' lean-toolchain)
 export PATH="$cache/lean-$version-linux/bin:$HOME/.elan/bin:$PATH"
 export LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-1}
 core() { lake --packages="$cache/core.json" "$@"; }
-bridge() (cd Bridge && lake --packages="$cache/bridge.json" "$@")
+bridge() (
+  cd Bridge
+  # A full private import of Final can exceed Linux's default 65530 mappings.
+  # Keep every proof file, including the .olean.private parts, in the search path.
+  if [[ ${1:-} == env && -r /proc/sys/vm/max_map_count ]] &&
+     (( $(< /proc/sys/vm/max_map_count) < 80000 )) &&
+     [[ (${2:-} == leanchecker && ${!#} == Final) ||
+        (${2:-} == lean && ${3:-} == --stdin) ]]; then
+    shift
+    set -- env python3 ../scripts/lean_oleans.py "$@"
+  fi
+  lake --packages="$cache/bridge.json" "$@"
+)
 if [[ ${1:-} == setup || ${1:-} == maintain ]]; then
   mkdir -p "$cache"
   if ! lean --version 2>/dev/null | grep -Fq "version $version,"; then

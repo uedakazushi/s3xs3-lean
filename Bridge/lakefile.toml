@@ -361,3 +361,6 @@ name = "SurgeryBelt"
 
 [[lean_lib]]
 name = "InverseSurgery"
+
+[[lean_lib]]
+name = "Final"

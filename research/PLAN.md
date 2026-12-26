@@ -1,17 +1,22 @@
 # 研究方針　標準の球面の積の形式化
 
-2026-12-26 / v0.11　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
+2026-12-27 / v0.12　[ノート](NOTES.md)・[コードと検証手順](../README.md)・[部分結果の原稿](../papers/s3xs3-lean.tex)
 
 ## Cloud Codex の再開点
 
-[検査と起動方法](../CLOUD.md)。`S3xS3.exists_k_trivial : S3xS3.Target` は未証明。[SurgeryModel](../Bridge/SurgeryModel.lean) の `Six.surgery` でモデルから滑らかな単連結整数ホモロジー六次元球面を得た。[InverseSurgery](../Bridge/InverseSurgery.lean) の `Surgery.inverse_surgery` は、この球面と標準球面の微分同相から元のモデルと標準積の微分同相を構成する。各定理はビルドと `leanchecker` 再検査済み。残る入力は手術後の球面の標準性。
+[検査と起動方法](../CLOUD.md)。[Final](../Bridge/Final.lean) で追加仮定のない `S3xS3.exists_k_trivial : S3xS3.Target` を証明した。上流の [SmoothSixSphere.nonempty_diffeomorph](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean) を手術後に適用し、[逆手術](../Bridge/InverseSurgery.lean) と [実座標の変更](../Bridge/SurgeryModel.lean) を経て `Six.product_diffeomorph` を得た。`Six.exists_six`、`Six.target` から目標が従う。
+
+個別のビルド、`leanchecker -v Final`、型と公理の検査は成功。研究全体の完了判定には全体の再検査と [独立な定式化](../S3xS3/Independent.lean) への適用を確認する。
 
 ```sh
-bash scripts/cloud.sh bridge build SphereSixComplex.Prerequisites.Topology.Sphere.Recognition
-bash scripts/cloud.sh bridge build SurgeryModel InverseSurgery
+bash scripts/cloud.sh finish
+bash scripts/cloud.sh bridge env lean --stdin <<'LEAN'
+import Final
+import S3xS3.Comparison
+example : IndependentVolumeCheck.assertion :=
+  IndependentVolumeCheck.compare.mp S3xS3.exists_k_trivial
+LEAN
 ```
-
-[上流の判定定理](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean) `SmoothSixSphere.nonempty_diffeomorph` を Bridge/Final.lean で適用する。結果を逆手術に渡し、`Six.product_of_real`、`Six.exists_six`、`Six.target` と結ぶ。最後に `bash scripts/cloud.sh finish`、[独立に展開した命題との同値](../S3xS3/Comparison.lean) による照合、証明全体の依存公理の監査を行う。
 
 ## 固有の目標と判定基準
 
@@ -19,11 +24,11 @@ bash scripts/cloud.sh bridge build SurgeryModel InverseSurgery
 
 ## 現状と優先順
 
-- 目標の定義、正則体積形式の座標判定、モデルから標準積への移送を Lean で確認した。上半平面での原始関数、六周回からの周期比、標識付きトーラスの同定は無条件。整数位相の代数部分は指定した行列に対して検証済み。[ノート](NOTES.md) に依存関係と不足する主張を示す。存在定理は未完成。
+- 目標の定義、正則体積形式の座標判定、モデルから標準積への移送を Lean で確認した。上半平面での原始関数、六周回からの周期比、標識付きトーラスの同定は無条件。整数位相の代数部分は指定した行列に対して検証済み。[ノート](NOTES.md) に依存関係と実装の選択を示す。
 - Schütt–Top の有理関数を重み付きの二変数被覆に拡張した。二生成元の同時共役を証明し、標識付きの座標、上半平面での平方根と原始関数、24枚の代表行列と射影的安定化群を Lean で得た。種数零の別実装は不要。尖点展開、原始関数の周回、最大値原理から非実周期と上半平面上の族までを構成した。六周回が所定の整数行列で作用すること、底の被覆、商への降下、射影の固有性、正則体積形式と尖点での周期の分離を証明した。
 - 穿孔円板上の周期表示を接続し、幅一の五端、幅19の二枚の座標と平滑点の貼り替えまで構成した。閉包による貼り合わせ、Hausdorff 性、コンパクト性、三形式の延長は検証済み。
 - 単連結性は普遍被覆への切断を構成して確認した。任意のアーベル群を係数とする辺の方程式を使い、格子の交換子の消滅と八円板での同時整合性から整数第二ホモロジーの消滅を示した。通常部分の凸切断と各層の周期方向の開被覆から Euler 数零を示し、第三ホモロジーの基底二元と連続な球面代表を得た。
-- 第一基底元を枠付き三次元球面で表し、手術後の空間の単連結性と整数ホモロジーを証明した。逆手術の同一視は標準球面への微分同相を入力として証明した。上流の六次元球面の判定を接続し、上記の検査を行う。
+- 第一基底元を枠付き三次元球面で表し、手術後の空間の単連結性と整数ホモロジーを証明した。逆手術と上流の六次元球面の判定を接続し、標準積への微分同相と目標命題を得た。
 
 ## 一般原則と保存許可
 
