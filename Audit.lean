@@ -62,3 +62,7 @@ import S3xS3
 #print axioms S3xS3.Patch.Meets.trans
 #print axioms S3xS3.Patch.Separated.local_inj
 #print axioms S3xS3.Patch.transition_of_germ
+#print axioms S3xS3.Gluing.hausdorff
+#print axioms S3xS3.Gluing.param_local
+#print axioms S3xS3.Gluing.volume_atlas
+#print axioms S3xS3.Gluing.dense_live
