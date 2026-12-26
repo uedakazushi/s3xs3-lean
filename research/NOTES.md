@@ -151,7 +151,7 @@ $$
 
 ## 実装順と終了条件
 
-問題文を固定し、[Comparison](../S3xS3/Comparison.lean) で滑らかな両立性と正則三形式の意味を独立に照合する。標準積上の恒等写像の両方向の滑らかさを各々要求する。逆写像の恒等性は元の微分同相の点ごとの等式と右逆性から従う。未証明の入力は明示的な仮定として保持する。
+[Independent](../S3xS3/Independent.lean) は mathlib のみから目標を定式化する。[Comparison](../S3xS3/Comparison.lean) で固定した問題文と照合した。複素モデルは境界をもたないので、拡張チャートと通常のチャートの像は一致する。この像の開性と `contDiffOn_omega_iff_analyticOn` により、像上での $C^\omega$ 条件は各点の近傍での解析性と同値になる。標準積上の恒等写像の両方向の滑らかさを各々要求する。逆写像の恒等性は元の微分同相の点ごとの等式と右逆性から従う。未証明の入力は明示的な仮定として保持する。
 
 1. 直下と Bridge を独立に再ビルドし、[検証手順](../README.md) の主要な宣言を調べる。一般の分類や束のライブラリを新設せず、個々の上流の仮定を照合する。
 2. 手術後の多様体に上流の [SmoothSixSphere.nonempty_diffeomorph](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Topology/Sphere/Recognition.lean) を適用する。結果を逆手術に渡し、実座標の変更を合成する。

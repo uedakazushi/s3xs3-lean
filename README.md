@@ -50,7 +50,7 @@
 | コンパクト集合に沿う局所微分同相の変形 | [RegularGerm](Bridge/RegularGerm.lean)・[CompactSlices](Bridge/CompactSlices.lean)・[AmbientGerm](Bridge/AmbientGerm.lean) |
 | 管状座標の線形化と法枠の調整、一様な半径 | [BeltFrame](Bridge/BeltFrame.lean)・[TubeGerm](Bridge/TubeGerm.lean)・[TubeLinearization](Bridge/TubeLinearization.lean)・[StraightCoordinates](Bridge/StraightCoordinates.lean) |
 | ベルトの同一視、手術後が標準球面であるという仮定の下での逆手術 | [EmbeddedBelt](Bridge/EmbeddedBelt.lean)・[SurgeryBelt](Bridge/SurgeryBelt.lean)・[InverseSurgery](Bridge/InverseSurgery.lean) |
-| 固定命題と、恒等写像の双方向の滑らかさを明示した独立命題との同値 | [Comparison](S3xS3/Comparison.lean) |
+| 通常のチャートでの解析性と恒等写像の双方向の滑らかさによる独立命題、固定命題との同値 | [Independent](S3xS3/Independent.lean)・[Comparison](S3xS3/Comparison.lean) |
 | 正則体積形式をもつモデルと実微分同相から標準積への移送 | [Transport](Bridge/Transport.lean) |
 
 ## 再現
@@ -66,6 +66,6 @@ bash scripts/cloud.sh check
 
 三形式は [Left to Solve, MO 438252](https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean) の定義を改変して使用した。原著者・変更点はソース冒頭、該当部分の利用条件は [Apache 2.0](third_party/Apache-2.0.txt) を参照。
 
-2026-12-26 にコンパクト化までの `bash scripts/cloud.sh check` が成功した。その後、InverseSurgery と Comparison までの追加83モジュールも個別にビルドし `leanchecker` で再検査した。合計139モジュール、依存公理を表示した510宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
+2026-12-26 にコンパクト化までの `bash scripts/cloud.sh check` が成功した。その後、InverseSurgery と Comparison までの追加84モジュールも個別にビルドし `leanchecker` で再検査した。合計140モジュール、依存公理を表示した510宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
 
 日本語草稿は直下で `latexmk papers/s3xs3-lean.tex` を実行する。LuaLaTeX、LuaTeX-ja と latexmk が必要。PDF と SyncTeX は `build/` に出力する。VS Code ではリポジトリ全体を開き LaTeX Workshop を使う。今回の確認は設定の点検とレシピ相当のコマンドによる組版までで、VS Code の UI は未操作。
