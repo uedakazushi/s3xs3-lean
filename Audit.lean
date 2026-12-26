@@ -59,3 +59,6 @@ import S3xS3
 #print axioms S3xS3.Change.symm
 #print axioms S3xS3.Change.local_map
 #print axioms S3xS3.Change.congr
+#print axioms S3xS3.Patch.Meets.trans
+#print axioms S3xS3.Patch.Separated.local_inj
+#print axioms S3xS3.Patch.transition_of_germ
