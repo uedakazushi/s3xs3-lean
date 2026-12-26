@@ -1,6 +1,6 @@
 name = "S3xS3Bridge"
 version = "0.1.0"
-defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume", "NodeCoordinates", "Nodal", "NodalBounds", "NodalTransitions", "NodalCompact", "WideLattice", "WideTorus", "WideCharts", "WideRelations", "WideBounds", "WideTransitions", "WideReduction", "Ends", "Translation", "Model", "CompactModel", "RadialCharts", "ModelLifts", "EndMaps", "ZeroSection", "VectorLift", "PeriodKernel", "Meridians", "ThinCycles", "WideCycle", "SimplyConnected", "ModelPoincare", "EdgeCochain", "UniversalTwo", "SmallTriangles"]
+defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume", "NodeCoordinates", "Nodal", "NodalBounds", "NodalTransitions", "NodalCompact", "WideLattice", "WideTorus", "WideCharts", "WideRelations", "WideBounds", "WideTransitions", "WideReduction", "Ends", "Translation", "Model", "CompactModel", "RadialCharts", "ModelLifts", "EndMaps", "ZeroSection", "VectorLift", "PeriodKernel", "Meridians", "ThinCycles", "WideCycle", "SimplyConnected", "ModelPoincare", "EdgeCochain", "UniversalTwo", "SmallTriangles", "Prism"]
 
 [[require]]
 name = "s3xs3"
@@ -166,3 +166,6 @@ name = "UniversalTwo"
 
 [[lean_lib]]
 name = "SmallTriangles"
+
+[[lean_lib]]
+name = "Prism"
