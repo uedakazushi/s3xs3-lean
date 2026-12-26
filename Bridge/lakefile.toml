@@ -1,6 +1,6 @@
 name = "S3xS3Bridge"
 version = "0.1.0"
-defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume", "NodeCoordinates", "Nodal", "NodalBounds", "NodalTransitions"]
+defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume", "NodeCoordinates", "Nodal", "NodalBounds", "NodalTransitions", "NodalCompact"]
 
 [[require]]
 name = "s3xs3"
@@ -88,3 +88,6 @@ name = "NodalBounds"
 
 [[lean_lib]]
 name = "NodalTransitions"
+
+[[lean_lib]]
+name = "NodalCompact"
