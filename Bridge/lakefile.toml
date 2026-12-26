@@ -1,6 +1,6 @@
 name = "S3xS3Bridge"
 version = "0.1.0"
-defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume", "NodeCoordinates", "Nodal", "NodalBounds", "NodalTransitions", "NodalCompact", "WideLattice", "WideTorus", "WideCharts", "WideRelations", "WideBounds", "WideTransitions", "WideReduction", "Ends", "Translation", "Model", "CompactModel", "RadialCharts", "ModelLifts", "EndMaps", "ZeroSection", "VectorLift", "PeriodKernel", "Meridians", "ThinCycles", "WideCycle", "SimplyConnected", "ModelPoincare", "EdgeCochain", "UniversalTwo", "SmallTriangles", "Prism", "RemovableEdges", "CochainLift", "CochainFlux", "RadialPrimitive", "FibreFlux", "DiscCylinder", "CuspCylinder", "CuspCaps", "CentralCaps", "VectorActions", "LogPaths", "SmoothSheets", "PeriodPrimitive", "LatticeSplitting", "PeriodErrors", "OrbitPrimitive", "CorePrimitive", "DiscDefect", "EightDiscs", "LocalEdges", "GlueEdges", "EdgeCharts", "EdgeTurns", "NodeEdges", "CrossBasis", "CoreBoundary", "BoundaryMaps", "ModelHtwo", "ModelFinite", "DimensionBound", "EulerOpen", "PlaneCuts"]
+defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume", "NodeCoordinates", "Nodal", "NodalBounds", "NodalTransitions", "NodalCompact", "WideLattice", "WideTorus", "WideCharts", "WideRelations", "WideBounds", "WideTransitions", "WideReduction", "Ends", "Translation", "Model", "CompactModel", "RadialCharts", "ModelLifts", "EndMaps", "ZeroSection", "VectorLift", "PeriodKernel", "Meridians", "ThinCycles", "WideCycle", "SimplyConnected", "ModelPoincare", "EdgeCochain", "UniversalTwo", "SmallTriangles", "Prism", "RemovableEdges", "CochainLift", "CochainFlux", "RadialPrimitive", "FibreFlux", "DiscCylinder", "CuspCylinder", "CuspCaps", "CentralCaps", "VectorActions", "LogPaths", "SmoothSheets", "PeriodPrimitive", "LatticeSplitting", "PeriodErrors", "OrbitPrimitive", "CorePrimitive", "DiscDefect", "EightDiscs", "LocalEdges", "GlueEdges", "EdgeCharts", "EdgeTurns", "NodeEdges", "CrossBasis", "CoreBoundary", "BoundaryMaps", "ModelHtwo", "ModelFinite", "DimensionBound", "EulerOpen", "PlaneCuts", "CoreEuler"]
 
 [[require]]
 name = "s3xs3"
@@ -265,3 +265,6 @@ name = "EulerOpen"
 
 [[lean_lib]]
 name = "PlaneCuts"
+
+[[lean_lib]]
+name = "CoreEuler"
