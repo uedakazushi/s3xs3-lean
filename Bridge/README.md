@@ -1,30 +1,31 @@
 # 正則体積形式の標準積への移送
 
-2026-12-26 / v0.4
+2026-12-26 / v0.7
 
 [研究方針](../research/PLAN.md)・[目標命題](../S3xS3/Statement.lean)・[移送](Transport.lean)
 
-`S3xS3.target_of_diffeomorph` は、複素三次元多様体 $X$ と正則標準束の自明性、実微分同相 $X\to S^3\times S^3$ を入力として、固定した積上の `S3xS3.Target` を得る条件付き補題。`S3xS3.target_iff_exists_model` により、この入力の存在と目標が同値である。$X$ の構成と微分同相の存在は別途証明する。
+`S3xS3.target_of_diffeomorph` は、複素三次元多様体 $X$ と正則標準束の自明性、実微分同相 $X\to S^3\times S^3$ を入力として、固定した積上の `S3xS3.Target` を得る条件付き補題。`S3xS3.target_iff_exists_model` により、この入力の存在と目標が同値である。[CompactModel](CompactModel.lean) で $X$ と三形式を構成し、[SimplyConnected](SimplyConnected.lean) で単連結性を示した。標準積への微分同相が残る。
 
 - 逆微分による三形式の引き戻しを定義し、全射性で非消滅を、連鎖律で逆チャートに沿う係数の一致を示す。
 - [AtlasTransport](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/ForMathlib/Geometry/Manifold/AtlasTransport.lean) の `transportChartedSpace`、`isManifold_transportChartedSpace`、`transportDiffeomorph` を使う。移したチャートの像は元のチャートの像と等しい。
 - [RestrictScalars](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/ForMathlib/Geometry/Manifold/RestrictScalars.lean) の `isManifoldRealOfComplex` で同じアトラスを実数体上に制限し、微分同相を合成して恒等写像の両向きの滑らかさを得る。
 
-上流は [Apache 2.0](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/LICENSE)。移送には上記二モジュールを依存として読み込む。上流の問題文や六次元球面の解答モジュールは import しない。この追加の依存はリポジトリ直下のビルドから独立している。
+上流は [Apache 2.0](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/LICENSE)。移送には上記二モジュールを依存として読み込む。上流の六次元球面の最終解答には依存しない。ホモロジーの定義の依存先には上流の ChallengeDefs が含まれる。この追加の依存はリポジトリ直下のビルドから独立している。
 
 `target_iff_atlas` はさらに座標関数の条件まで展開する。[Continuation](Continuation.lean) は局所の重さ三の式と共通極限を入力に、原始関数の周回・六周回の閉性を示し、非自明性の仮定の下で標識付きの族を得る。
 
 [MarkedCover](MarkedCover.lean) 以下では、正規化モジュラー関数の一意化と mathlib の Ramanujan の微分公式から六値を避ける有理型座標を作る。[Frames](Frames.lean) の `Marking.parameter` は六つの周回に対応する尖点の局所表示を与える。[FourierRoot](FourierRoot.lean) で正則平方根の符号を定め、[CuspLimits](CuspLimits.lean) で `Cusp` の入力を構成した。[Nontrivial](Nontrivial.lean) の `exists_marked_family` は非自明性を証明して、標識付き上半平面上の族を与える。
+
+被覆の延長は [ModelLifts](ModelLifts.lean) で TauCeti の普遍被覆を利用する。[ModelPoincare](ModelPoincare.lean) で上流の第一 Hurewicz 定理と整数 Poincaré 双対性を適用し、次数 0, 1, 5, 6 の整数ホモロジーを決定した。次数 2, 3, 4 の計算は未完。
 
 ## 検証手順
 
 リポジトリ直下で以下を行う。GitHub と mathlib キャッシュへの接続、固定版の Lean が必要。
 
 ```sh
-cd Bridge
-lake exe cache get
-lake build
-lake env lean Transport.lean
+bash scripts/cloud.sh setup  # 初回
+bash scripts/cloud.sh bridge build ModelPoincare
+bash scripts/cloud.sh bridge env leanchecker -v ModelPoincare
 ```
 
 上流の manifest から依存版を固定し、相対依存 VanKampen のパスを新しい作業場所に合わせた。直下で共有する 9 依存のリビジョン一致を検査済み。固定版のローカル取得物を Lake の `--packages` で指定してビルドを確認した。両定理の `#print axioms` は `propext`、`Classical.choice`、`Quot.sound` のみ。外部ネットワークからの新規一括取得は未検証。

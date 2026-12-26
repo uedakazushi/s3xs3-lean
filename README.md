@@ -1,6 +1,6 @@
 # 標準の三次元球面の積と正則体積形式
 
-2026-12-26 / v0.6　進行中
+2026-12-26 / v0.7　進行中
 
 [Cloud Codex での環境設定・開始文・検証](CLOUD.md)　通常の検証は `bash scripts/cloud.sh check`、無条件の存在定理の最終判定は `bash scripts/cloud.sh finish`。先に環境のセットアップを行う。
 
@@ -31,6 +31,10 @@
 | 穿孔円板上の周期表示と三形式、幅一の五つの充填 | [Collar](Bridge/Collar.lean)・[CollarVolume](Bridge/CollarVolume.lean)・[NodalTransitions](Bridge/NodalTransitions.lean)・[NodalCompact](Bridge/NodalCompact.lean) |
 | 幅19の巡回商と二枚の座標、重なりとコンパクトな代表 | [WideLattice](Bridge/WideLattice.lean)・[WideCharts](Bridge/WideCharts.lean)・[WideTransitions](Bridge/WideTransitions.lean)・[WideReduction](Bridge/WideReduction.lean) |
 | 六端の充填と平滑点の貼り替え、コンパクトな複素三次元モデルと正則体積形式 | [Ends](Bridge/Ends.lean)・[Translation](Bridge/Translation.lean)・[Model](Bridge/Model.lean)・[CompactModel](Bridge/CompactModel.lean) |
+| 被覆の切断の延長、普遍被覆への持ち上げ | [Lifts](S3xS3/Lifts.lean)・[RadialCharts](Bridge/RadialCharts.lean)・[ModelLifts](Bridge/ModelLifts.lean) |
+| 零切断の延長とベクトル空間への持ち上げ、消える周期の部分群 | [EndMaps](Bridge/EndMaps.lean)・[ZeroSection](Bridge/ZeroSection.lean)・[VectorLift](Bridge/VectorLift.lean)・[PeriodKernel](Bridge/PeriodKernel.lean) |
+| 閉路の比較、幅一・幅19・平滑点での全周期の消滅、モデルの単連結性 | [Meridians](Bridge/Meridians.lean)・[ThinCycles](Bridge/ThinCycles.lean)・[WideCycle](Bridge/WideCycle.lean)・[SimplyConnected](Bridge/SimplyConnected.lean) |
+| モデルの整数ホモロジーの次数 0, 1, 5, 6 と中間次数の条件付き判定 | [ModelPoincare](Bridge/ModelPoincare.lean) |
 | 正則体積形式をもつモデルと実微分同相から標準積への移送 | [Transport](Bridge/Transport.lean) |
 
 ## 再現
@@ -46,6 +50,6 @@ bash scripts/cloud.sh check
 
 三形式は [Left to Solve, MO 438252](https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean) の定義を改変して使用した。原著者・変更点はソース冒頭、該当部分の利用条件は [Apache 2.0](third_party/Apache-2.0.txt) を参照。
 
-2026-12-26 の検査では、両ビルドと56 モジュールの `leanchecker` による再検査に成功した。依存公理を表示した 208 宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
+2026-12-26 にコンパクト化までの `bash scripts/cloud.sh check` が成功した。追加の12モジュールも個別にビルドし `leanchecker` で再検査した。合計68モジュール、依存公理を表示した254宣言で現れたのは `propext`、`Classical.choice`、`Quot.sound` の部分集合のみ。再検査は import した環境を用いる。全外部ライブラリを空の環境から再検証するものではない。
 
 日本語草稿は直下で `latexmk papers/s3xs3-lean.tex` を実行する。LuaLaTeX、LuaTeX-ja と latexmk が必要。PDF と SyncTeX は `build/` に出力する。VS Code ではリポジトリ全体を開き LaTeX Workshop を使う。今回の確認は設定の点検とレシピ相当のコマンドによる組版までで、VS Code の UI は未操作。

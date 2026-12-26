@@ -32,7 +32,7 @@
 \title{六つの放物変換と正則体積形式\\
 \large 三次元球面の積に対する Lean 形式化の部分結果}
 \author{}
-\date{2026年12月26日\quad v0.6\quad 研究草稿}
+\date{2026年12月26日\quad v0.7\quad 研究草稿}
 \begin{document}
 \maketitle
 
@@ -46,7 +46,8 @@ Schütt--Top の多項式を二変数の不分岐被覆に拡張して，
 尖点での展開と最大値原理から周期の非自明性が従う．
 これを用いて六点を除いた底上のトーラス族と正則体積形式を構成する．
 六つの特異ファイバーの充填と平滑点での貼り替えを行い，
-正則体積形式をもつコンパクト複素三次元多様体までを Lean で構成した．
+正則体積形式をもつコンパクト複素三次元多様体を Lean で構成した．
+普遍被覆への切断の構成により，この多様体が単連結であることを証明した．
 標準の積への微分同相は未証明である．
 \end{abstract}
 
@@ -675,6 +676,113 @@ Lean では \code{Six.cusp_fillings}，\code{Six.fills}，
 整数位相との比較および標準積への実微分同相は残る．
 \code{Six.target} はこの微分同相を仮定して目標へ移送する．
 
+\section{被覆への持ち上げと単連結性}
+\begin{theorem}\label{simply}
+定理\ref{comp-model}の多様体 $M$ は単連結である．
+\end{theorem}
+別稿\cite{volume}では正則部分の基本群から生成元を消す．
+ここでは普遍被覆に切断を構成する．
+この方法では実余次元二の集合を避ける道の近似や
+基点付き周回の積の同定を仮定せずに済む．
+普遍被覆そのものは TauCeti\cite{tau} の道のホモトピー類による構成を使う．
+
+\begin{proof}
+正則部分から $x=0$ のファイバーも除いた開集合を $P$ とする．
+まず任意の被覆 $p:N\to M$ に対し，$P$ 上の連続切断があれば
+全体に延長できることを示す．
+各充填チャートの定義域 $D$ で
+\[
+ H_s(x_0,x_1,x_2)=(s x_0,s x_1,x_2),\qquad 0\le s\le1
+\]
+は $D$ を保つ．$P$ へ写る開部分は連結である．
+実際，節点では $(Q,x_0,x_2)$ を使えば穿孔円板，$\C^\times$，
+$\C$ または $\C^\times$ の積であり，平滑点では穿孔円板と
+$\C^2$ の積である．底の十分小さい非零の値 $a$ を固定し，
+節点のとき $g(x)=(1,a,x_2)$，平滑点のとき $g(x)=(a,0,x_2)$
+とする．$g(x)$ から $H_0(g(x))=H_0(x)$ を経て $x$ に至る二つの
+ホモトピーを，$g(x)$ における切断から順に持ち上げる．
+$g$ の固定点では往復して元の値に戻るので，持ち上げの一意性から
+開部分全体で元の切断に一致する．
+重なる二枚の代表点は開部分の重なりの閉包に入る．
+$N$ は Hausdorff なので延長後も一致する．商位相によって
+全体の切断を得る．これが \code{Lifts.radial}，
+\code{Gluing.lift_section} および \code{Six.section_of_core} である．
+
+次に，底の $T=1/x$ 平面上で元の零切断を六点まで延長する．
+幅一では $(1,Q,0)$，幅19では第一チャートの $(1,Q,1)$ を取ればよい．
+各点で底の $T$ は $Q$ の正則な局所座標なので連続に延長できる．
+この写像を $\sigma_0:\C\to M$ とする．
+$p$ を $\sigma_0(0)$ に基点を置いた普遍被覆とすれば，
+$\C$ の単連結性から $\sigma_0$ は $N$ へ持ち上がる．
+
+$A=\{z\in\HH\mid x(z)\ne0\}$ と書く．$A$ は道連結である．
+上半平面から除いた集合は $\Gamma$ の一軌道なので可算であり，
+実部を保って虚部を指数化する連続全単射 $\C\to\HH$ の下で
+可算集合の補集合に帰着する．標識付き被覆上の写像
+$A\times\C^2\to P$ を，原点からの直線のホモトピーによって，
+上で選んだ零切断の持ち上げから $N$ へ持ち上げる．
+得られた写像を $F(z,w)$ とする．標識変更による二つの持ち上げは
+$w=0$ で一致するので全ての $w$ で一致する．周期ベクトルを
+$\lambda_z(v)$，$v\in\Z^4$ と書き，
+\[
+ K=\{v\in\Z^4\mid F(z,w+\lambda_z(v))=F(z,w)\quad
+       \text{全ての }(z,w)\in A\times\C^2\}
+\]
+とする．これは部分群であり，右の等式は一つの $(z,w)$ で
+示せば十分である．二つの写像は連結空間上で同じ写像の持ち上げだからである．
+従って $K=\Z^4$ を示せば，$F$ は全ての同一視を保ち，
+開写像 $A\times\C^2\to P$ を通じて $P$ 上の切断を与える．
+
+$K$ の判定には，チャート内で $x_2$ を固定した閉路を使う．
+$H_s$ を施すと $s=0$ で一点に縮むため，任意の持ち上げが閉じる．
+以下の三つの計算で，元の標識と各端の標識との変換には
+\code{Six.gauge_vector} を用いる．
+\begin{enumerate}
+\item 幅一で，$Q$ を小さい非零定数とした
+$(E(s),Q/E(s),0)$，$0\le s\le1$ を取る．
+これは局所ファイバー座標の $(0,s)$ に対応する．
+従って $K$ は最初の五端の $(p_i,q_i,0,0)$ を含む．
+$DS=I_2$ で $S$ の最後の行が零であるから最初の二方向が全て入る．
+\item 幅19で $Q=E(u)$ とし，第二チャートの $(1,Q,1)$ を使う．
+この点では $(X,Y)=(Q,1)$ なので $(z,W)=(u,ju)$ が代表である．
+$u$ を $u+1$ まで動かすと $t=19u$ は $t+19$ になる．
+局所の枠で同じベクトルの持ち上げは $t$ と $t+19$ で一致する．
+これは標識変更との両立性と \code{gauge_period} による．
+従って $(1,j)$ の差から $e_1+jv_6\in K$ が従う．
+$v_6=(1,0,0,0)$ は既に消えたので $e_1\in K$ となる．
+\item 平滑点では $(E(u),0,0)$ を取る．
+$u$ から $u+1$ までの変位は $(\tau,V(E(u)))$ である．
+これが $e_2$ に当たる．
+\end{enumerate}
+よって $K=\Z^4$ である．得た切断を $b:M\to N$ とすると，
+$b\circ p$ と恒等写像は連結な $N$ 上で $p$ を持ち上げ，
+切断の像で一致する．従って $p$ は同相である．
+\end{proof}
+Lean の \code{Six.simply} と \code{simply_connected_volume_model} が
+この結論を与える．三つの周期の計算はそれぞれ \code{ThinCycles}，
+\code{WideCycle}，\code{SimplyConnected} にある．
+
+\begin{corollary}
+整数係数で $H_0(M)\simeq H_6(M)\simeq\Z$，
+$H_1(M)=H_5(M)=0$ である．さらに $H_2(M)=0$ ならば
+$H_4(M)=0$ で $H_3(M)$ に捩れはない．このときホモロジーが
+有限生成で Euler 数が零ならば $H_3(M)\simeq\Z^2$ である．
+\end{corollary}
+\begin{proof}
+連結性と第一 Hurewicz 定理から次数 $0,1$ が決まる．
+整数 Poincaré 双対性と普遍係数定理を組み合わせた
+\cite{six} の \code{ComplexThreefold.integralPoincareUCT} を適用する．
+次数 $k$ 未満のホモロジーが自由ならば
+$H_{6-k}(M)\simeq\operatorname{Hom}(H_k(M),\Z)$ である．
+これを順に用いると $k=0,1$ で最初の結論を得る．
+$H_2(M)=0$ の下では $k=2,3$ にも適用できる．
+整数への準同型群には捩れがない．最後は
+$\chi(M)=2-\operatorname{rank}H_3(M)$ と単因子論による．
+\end{proof}
+この系は \code{ModelPoincare} にある．
+第二ホモロジーの消滅と Euler 数については，格子の計算を
+実際の特異ホモロジーに結びつける証明が残る．
+
 \begin{thebibliography}{9}
 \bibitem{volume} 『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』，
 研究草稿，定理1.1，§§2--6．
@@ -683,7 +791,9 @@ Lean では \code{Six.cusp_fillings}，\code{Six.fills}，
 2023. \href{https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean}{Left to Solve, Lean statement}.
 \bibitem{six} \href{https://github.com/deancureton/sphere-six-complex/tree/b783b990d46c5f5ce02a4ecbbb2c02408b452cde}{deancureton/sphere-six-complex},
 ForMathlib, AtlasTransport, RestrictScalars, AnalyticSquareRoot, Cayley,
-SphereSixComplex, ModularJ, ModularForms.
+SphereSixComplex, ModularJ, ModularForms, Hurewicz, ComplexThreefoldHomology.
+\bibitem{tau} \href{https://github.com/TauCetiProject/TauCeti/blob/6175f404ffd431300a382afacd94be0098a45e25/TauCeti/AlgebraicTopology/UniversalCover/Covering.lean}{TauCeti, UniversalCover.Covering},
+\code{isCoveringMap}, \code{simplyConnectedSpace}.
 \bibitem{st} M.~Schütt and J.~Top,
 \href{https://arxiv.org/abs/math/0510063}{Arithmetic of the $[19,1,1,1,1,1]$ fibration},
 Proposition 1.1.

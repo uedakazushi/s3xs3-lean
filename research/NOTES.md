@@ -1,6 +1,6 @@
 # 正則体積形式の形式化　数学と実装の対応
 
-2026-12-26 / v0.6　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
+2026-12-26 / v0.7　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
 
 ## 目標を固定する
 
@@ -102,7 +102,7 @@ $(z,w)\mapsto(z,(ct+d)^{-1}w+L_{Mt}(C_i^1)z)$
 
 幅一は [Nodal](../Bridge/Nodal.lean) の一枚、幅19は [WideCharts](../Bridge/WideCharts.lean) の二枚の座標を使う。周期の還元によるコンパクトな代表は [NodalCompact](../Bridge/NodalCompact.lean) と [WideReduction](../Bridge/WideReduction.lean)。[Translation](../Bridge/Translation.lean) の平滑点では第二周期を対数の一周分だけ平行移動する。これらを [Model](../Bridge/Model.lean) に統合し、[CompactModel](../Bridge/CompactModel.lean) でコンパクト性と体積形式を証明した。単連結性やホモロジーはこの存在証明に仮定していない。
 
-単連結性には次の持ち上げを試す。平滑点を除いた底は $T$ 平面。零切断は六端で $x=1,y=q$ として延長できる。普遍被覆への持ち上げを選び、線形な道でファイバーに広げる。幅一の節点の近くで $x$ の周回を縮めて $v_i$ 方向の周期を消す。幅19の別成分には $X=q,Y=1$ という切断があり、差は $e_1+jv_6$ となる。平滑点の貼り替えの差が $e_2$ を与える。全ての差が消えれば稠密開集合の上で切断を得る。各座標の開部分は点の十分小さな近傍で連結なので切断を延長できる。基本群の計算に六つの基点付き周回の関係を改めて求める必要はない。
+単連結性は [SimplyConnected](../Bridge/SimplyConnected.lean) で証明した。[TauCeti の普遍被覆](https://github.com/TauCetiProject/TauCeti/blob/6175f404ffd431300a382afacd94be0098a45e25/TauCeti/AlgebraicTopology/UniversalCover/Covering.lean) に零切断を持ち上げ、ファイバー方向の線形な道で広げる。[ThinCycles](../Bridge/ThinCycles.lean) で前半の全周期、[WideCycle](../Bridge/WideCycle.lean) で幅19の二切断の差、平滑点で $e_2$ の周期が消える。座標の収縮と稠密性による切断の延長は [Lifts](../S3xS3/Lifts.lean)。詳細は原稿参照。[ModelPoincare](../Bridge/ModelPoincare.lean) は第一 Hurewicz 定理と整数双対性から $H_0,H_1,H_5,H_6$ を決定し、$H_2=0$ の下で $H_4=0$ と $H_3$ の捩れなしを示す。$H_3$ の基底にはさらに有限生成性と Euler 数零を仮定している。
 
 ## 整数位相を小さい行列で検証する
 
@@ -122,6 +122,15 @@ $$
 3. ファイバー部分は $\bigwedge^2 B$ の余不変群から来る。前半の標準面積元を $\omega$ とする。$i\le5$ で $d_i(x)=1$、$d_i(e_a+y)=0$ となる前半の $x,y$ をとり、$x\wedge(e_a+y)$ の変化から $v_i\wedge e_a-k_i^a\omega=0$。$a=1$ の最初の三関係の列 $(-k_i^1,p_i,q_i)^{\mathsf t}$ の行列式は一。従って $\omega$ と前半の $e_1$ との積が消え、$v_1,v_2,v_3$ が前半を張るので $a=2$ の混合項も消える。最後に幅19の両メリディアンと $e_2$ の積の差で $(e_1+jv_6)\wedge e_2$ が消える。以上の積トーラスが充填側で境界になること、差がこの外積を与えることは行列の計算とは別に証明する。
 4. 滑らかなトーラスと各局所充填の Euler 数が零であることを、既存の写像トーラス・ブーケの計算、中心への収縮または被覆の加法性で示す。単連結性、整数 $H_2=0$、$\chi=0$ から双対性と普遍係数定理で $H_3=\mathbb Z^2$。この段階で最小 Betti 数の目標が得られる。
 
+### 二次コサイクルによる短縮案
+
+以下は整数位相のうち $H_2$ を直接扱う未検証の案。任意の三角形にその特異二鎖の三境界を法とした類を対応させる。この二次コサイクルが開被覆に従属する三角形上で辺の関数のコバウンダリなら、上流の小さい鎖の擬同型から $H_2=0$ が従う。捩れを見落とさない。単連結性の証明と同じ持ち上げを一段高い次数で行う。
+
+1. 可縮な領域では辺上の原始コチェインを選ぶ。ホモトピーに沿う移送は辺の掃く正方形を二分し、二つの値の差を取る。三角形上の検証は区間と三角形との積が可縮なことに帰着できる。零切断上の原始コチェインをこの方法でファイバー方向に延長すると標識上で周回群に不変になる。
+2. 格子平行移動による差は一次コサイクル。二つの移動の交換子はファイバー格子上の交代双線形形式である。幅19で二切断の差と $e_2$ との組に対し、両方の積トーラスが中心まで延びることから零を得れば、上記の外積計算が使える。平滑点で $e_2$ によるずれもこれで扱える。
+3. 平行移動の差を頂点の関数で積分し、交換子の消滅から格子の作用を持ち上げる。周回ごとのずれは $\ker d_i$ で消えるので $d_i$ の倍数。六周回の積から係数の列は $R$ を消し、$RQ+SD=I$ によって $D$ を経由する。前半二成分でこれを補正し、後半で幅19の第二切断と平滑点に合わせる。
+4. 商に降ろした原始コチェインと端の局所原始コチェインとの差は、穿孔した座標領域でメリディアン上の値が消えれば頂点関数の差になる。稠密な共通部分で値を揃えた後、欠けた点上でも芽を一つずつ選んで調整し小さい辺に降ろす。節点の両軸を別々に照合する必要がある。
+
 ## 微分同相への最後の手術
 
 一般の六次元分類は使わず、原始的な三次元球面一本を手術する。以下の名前は上記固定版の [HopfProblem](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem)、[NoExoticSixSphere](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere)、[SmoothSixDPoincare](https://github.com/deancureton/lean-proofs/tree/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/SmoothSixDPoincare) 内にある。以下の組み合わせは未実装。
@@ -136,7 +145,7 @@ $$
 問題文を変更する時は滑らかな両立性と正則三形式の意味を独立に照合する。未証明の入力は明示的な仮定として保持する。
 
 1. 直下と Bridge を独立に再ビルドし、[検証手順](../README.md) の主要な宣言を調べる。一般の分類や束のライブラリを新設せず、個々の上流の仮定を照合する。
-2. 三つの難所を小さく試す。普遍被覆の切断を全空間に延長すること、幅19で二つの積トーラスの差を表すこと、標準 $S^6$ に標準逆手術を施すこと。この段階で依存版の衝突や不足する補題を確定する。
+2. 普遍被覆の切断は全空間に延長した。次に幅19で二つの積トーラスの差を表すこと、標準 $S^6$ に標準逆手術を施すことを試す。この段階で依存版の衝突や不足する補題を確定する。
 3. 底の標識には [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の多項式と上流のモジュラー関数を採用し、上記の同時共役まで確認した。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) との幅の照合には依存しない。
 4. 十角形から正則体積形式をもつコンパクト三次元多様体まで、標識から整数位相まで、微分同相の認識までの三部分を独立にビルドする。途中で未解決の入力を構造体のフィールドや定理の仮定として公開する。仮定を全て構成できた時だけ存在定理とする。
 5. 固定した `lean-toolchain` と `lake-manifest.json` で `lake exe cache get`、`lake build`、最終定理の `#print axioms` を確認する。[上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) に従い、証明の依存全体を監査する。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。`sorryAx`、独自公理、`native_decide`、解答側から未証明の問題文への依存を除き、固定した問題文と最終定理の型も別に照合する。Lean の実行結果と、使用した参考実装の著者による検証報告は分けて記す。
