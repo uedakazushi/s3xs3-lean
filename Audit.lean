@@ -52,3 +52,7 @@ import S3xS3
 #print axioms S3xS3.Decagon.node_volume
 #print axioms S3xS3.Decagon.Dessin.Pattern.card_edges
 #print axioms S3xS3.Decagon.Dessin.Pattern.simultaneous
+#print axioms S3xS3.Change.trans
+#print axioms S3xS3.Presentation.manifold
+#print axioms S3xS3.Presentation.volume
+#print axioms S3xS3.Presentation.exists_atlas

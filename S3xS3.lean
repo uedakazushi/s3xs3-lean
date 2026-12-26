@@ -13,3 +13,4 @@ public import S3xS3.Decagon.Scaled
 public import S3xS3.Decagon.Dessin
 public import S3xS3.Decagon.Rigidity
 public import S3xS3.Decagon.Jacobian
+public import S3xS3.Presentation
