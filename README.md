@@ -70,6 +70,8 @@ python3 -B scripts/audit-final.py
 
 [独立照合](scripts/independent.lean.in) では上の同値を適用して独立命題を証明した。[監査](scripts/audit-final.py) は両証明から到達する 166,021 宣言をたどり、同じ三公理だけを確認した。読み込まれた13,853モジュールに上流の問題文 `Challenge` と全解答 `Solution` は含まれない。
 
+[証明データの追加照合](scripts/check-export.sh) では固定した `Statement.lean` を別にコンパイルした。`Lake.Check.compareAt` により、`S3xS3.Target` の定義の本体を含む問題文側の35,760宣言が証明側とすべて一致した。証明側の書き出しは167,415宣言。対象の数え方は [追加検査の手順](CLOUD.md#書き出した証明による追加の照合) を参照。
+
 今回は固定コミットのソースと mathlib のキャッシュを再利用し、Lake の `--packages` でローカルパスを指定した。Linux のマッピング数上限への対処は [CLOUD.md](CLOUD.md#linux-のメモリマッピング上限) を参照。Python 3 と SymPy による整数計算の検算は `python3 scripts/volume_decagon.py`。Lean の証明はこの出力に依存しない。
 
 三形式は [Left to Solve, MO 438252](https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean) の定義を改変して使用した。原著者・変更点はソース冒頭、該当部分の利用条件は [Apache 2.0](third_party/Apache-2.0.txt) を参照。

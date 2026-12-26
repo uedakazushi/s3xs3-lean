@@ -44,6 +44,7 @@ Lean と両方の manifest の固定リビジョンを共有し、Lake のパス
 | 全体の最終判定 | `bash scripts/cloud.sh finish` |
 | 独立照合と両証明の依存監査 | `python3 -B scripts/audit-final.py` |
 | 独立照合だけを再実行 | `bash scripts/cloud.sh bridge env lean --stdin < scripts/independent.lean.in` |
+| 問題文と証明を別々に書き出して照合する追加検査 | `bash scripts/check-export.sh` |
 
 既定は LEAN_NUM_THREADS=1。メモリに余裕があるときだけ並列度を上げる。全検査と他の Lean プロセスを並走させない。上流の全解答を一括でビルドしない。check の公理表示は目視で確認する。新しいモジュールは集約 import または Bridge の対象と replay リストに加える。
 
@@ -55,8 +56,18 @@ Lean と両方の manifest の固定リビジョンを共有し、Lake のパス
 
 [独立照合](scripts/independent.lean.in) では定理をこの同値に渡し、上流の `Challenge` と `Solution` が import されていないことも調べる。[依存監査](scripts/audit-final.py) は問題文と最終検査ファイルの SHA-256 を照合し、上流の [検査器](https://github.com/deancureton/sphere-six-complex/tree/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/scripts) を再利用する。ソースの検査で表示される二つのプレースホルダーは上流の `Challenge.lean` だけにある。実際の証明依存は、`AxiomAudit.lean` の import と探索の起点だけを差し替えて、最終定理と独立命題の証明からたどる。型・証明項・帰納型・構成子・再帰子規則を調べる。
 
+## 書き出した証明による追加の照合
+
+`finish` の後に `bash scripts/check-export.sh` を実行できる。作業用の `.lake/check-export/` に問題文と証明のデータを別々に作る。今回の書き出しは合計約 2.6 GiB。これらのファイルは Git で追跡しない。
+
+1. [check-export.sh](scripts/check-export.sh) は SHA-256 を確認した `Statement.lean` を別ディレクトリで元のモジュール名のままコンパイルする。構成を読み込まないこの環境と `Final` の環境から、それぞれ `S3xS3.Target` と `S3xS3.exists_k_trivial` を依存先ごと `leanexport` で書き出す。両方に固定版 [Lake の検査対象](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/lake/Lake/CLI/Check.lean) のカーネル組み込み定数と許可公理を含める。
+2. [compare-export.lean.in](scripts/compare-export.lean.in) はどちらの開発も import せず、二つのファイルを読む。問題文が閉じた命題、最終宣言がその命題を型とする定理であることを確認する。`Lake.Check.compareAt` に問題文側の全宣言を固定した比較対象として渡す。差し替えを許す定理名と定義名の配列はともに空である。従って `Target` の定義の本体とその依存先も比較される。`Lake.Check.checkAxioms` で証明の依存公理も検査する。
+3. 同じ証明データを、ツールチェーンに付属する `leanchecker --from-export` と `lean4lean --import` に順に渡す。比較には Lake の関数を直接用いており、`lake comparator` のサンドボックスや全検証器の実行はこの手順に含まない。
+
+上流の検査器で数えるのは独立命題を含む二つの証明から到達する宣言である。書き出した宣言の数には組み込み定数や帰納型に付随する宣言も入る。書き出しの起点となる定理は `S3xS3.exists_k_trivial` 一つである。
+
 ## Linux のメモリマッピング上限
 
 この固定版の Lean は非公開宣言まで含む import で、一モジュールにつき最大五つのファイルをマップする。上限 `vm.max_map_count=65530` の環境では、`Final` の検査中に `mmap` が失敗し、存在する `.olean.private` の読み取りエラーになることがある。
 
-上限が 80000 未満の Linux では、Bridge の `leanchecker` で最後の対象が `Final` の場合と `lean --stdin` の場合に、[lean_oleans.py](scripts/lean_oleans.py) が `Wikipedia` の元の `.olean`、`.olean.server`、`.olean.private` 全てに一時リンクを作る。Lean の [Environment.lean](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Environment.lean) の `readIRPartsOfMod` が許すとおり、同ライブラリの実行コード用の `.ir.sig` と `.ir` をこの検索先に置かない。カーネルの全宣言と非公開の証明項は元のファイルから読む。検査の引数、標準入力、終了コードをそのまま渡す。ビルド時は Lake の通常のパスを使う。システム設定の変更は不要。
+上限が 80000 未満の Linux では、Bridge の `leanchecker` で最後の対象が `Final` の場合、`lean --stdin` の場合、上の追加検査で `Final` を書き出す場合に、[lean_oleans.py](scripts/lean_oleans.py) が `Wikipedia` の元の `.olean`、`.olean.server`、`.olean.private` 全てに一時リンクを作る。Lean の [Environment.lean](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Environment.lean) の `readIRPartsOfMod` が許すとおり、同ライブラリの実行コード用の `.ir.sig` と `.ir` をこの検索先に置かない。カーネルの全宣言と非公開の証明項は元のファイルから読む。検査の引数、標準入力、終了コードをそのまま渡す。ビルド時は Lake の通常のパスを使う。システム設定の変更は不要。

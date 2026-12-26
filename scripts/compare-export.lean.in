@@ -1,0 +1,33 @@
+import Lake.Check.Axioms
+import Lake.Check.Compare
+
+/- Compare two closed exports without importing either development.
+The reference contains the re-elaborated fixed statement, with no proof
+placeholder. Every declaration in it, including definition bodies, is
+compared as a fixed constant. Neither a theorem nor a definition hole is used.
+-/
+
+open Lean
+
+private def readExport (file : String) : IO LeanExport.ExportedEnv := do
+  LeanExport.parseStream <| .ofHandle (← IO.FS.Handle.mk file .read)
+
+def main (args : List String) : IO Unit := do
+  let [referencePath, proofPath] := args
+    | throw <| IO.userError "Expected the statement export followed by the proof export"
+  let reference ← readExport referencePath
+  let proof ← readExport proofPath
+  let target := `S3xS3.Target
+  let endpoint := `S3xS3.exists_k_trivial
+  let some (.defnInfo goal) := reference.constMap[target]?
+    | throw <| IO.userError "Missing reference definition"
+  unless goal.levelParams.isEmpty && goal.type == mkSort .zero do
+    throw <| IO.userError "Expected a closed proposition"
+  let some (.thmInfo answer) := proof.constMap[endpoint]?
+    | throw <| IO.userError "Missing proof"
+  unless answer.levelParams.isEmpty && answer.type == mkConst target do
+    throw <| IO.userError "Wrong theorem type"
+  IO.ofExcept <| Lake.Check.compareAt reference proof #[] #[] reference.constOrder
+  IO.println s!"Matched all {reference.constOrder.size} reference constants, including S3xS3.Target."
+  IO.ofExcept <| Lake.Check.checkAxioms proof #[endpoint] #[] #[`propext, `Quot.sound, `Classical.choice]
+  IO.println s!"Checked {endpoint} : {target} in the export of {proof.constOrder.size} constants."
