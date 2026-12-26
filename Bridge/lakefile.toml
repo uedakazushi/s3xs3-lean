@@ -1,6 +1,6 @@
 name = "S3xS3Bridge"
 version = "0.1.0"
-defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume", "NodeCoordinates", "Nodal", "NodalBounds", "NodalTransitions", "NodalCompact", "WideLattice", "WideTorus", "WideCharts", "WideRelations", "WideBounds", "WideTransitions", "WideReduction", "Ends"]
+defaultTargets = ["Transport", "Primitives", "Continuation", "MarkedCover", "SheetAction", "CuspCoordinates", "Marking", "Frames", "Mobius", "FourierRoot", "CuspIntegrals", "CuspLimits", "CuspMaximum", "Nontrivial", "Normalized", "CuspGauge", "BaseCover", "Periods", "Regular", "RegularAtlas", "Collar", "CollarVolume", "NodeCoordinates", "Nodal", "NodalBounds", "NodalTransitions", "NodalCompact", "WideLattice", "WideTorus", "WideCharts", "WideRelations", "WideBounds", "WideTransitions", "WideReduction", "Ends", "Translation"]
 
 [[require]]
 name = "s3xs3"
@@ -115,3 +115,6 @@ name = "WideReduction"
 
 [[lean_lib]]
 name = "Ends"
+
+[[lean_lib]]
+name = "Translation"
