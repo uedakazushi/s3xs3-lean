@@ -27,7 +27,7 @@
 | トーラスと境界 | `SphereSixComplex.Prerequisites.Topology` 以下の `Torus.FourTorusHomology`、`MappingTorus.WangSequence`、`FixedLoopSweep`、`BouquetEulerCharacteristic` | $H_2(T^4)$ の外積との自然な同定、積トーラス、メリディアンの差。ランクだけの定理では不足 |
 | 滑らかな手術 | 同じ `Topology` 以下の `Manifold.PoincareDuality`、`PoincareUniversalCoefficients`、`Sphere.Recognition` と下記の `Wikipedia` 各モジュール | 一つの原始球面の切除と逆手術。既存の球面判定の入力は手術後に作る |
 
-**最初の互換性試験**　別の Lean プロジェクト [jacobian-challenge](https://github.com/mrdouglasny/jacobian-challenge/tree/8ce1ec28aed1c78b3b39d0bae26e2858c82f5143/Jacobians/RiemannSurface) の `GenusZeroBackward`、`GenusZeroForward`、`DegreeOneGenusZero` に `genus_eq_zero_of_simplyConnectedSpace`、`exists_degreeOne_of_genus_zero`、`degreeOne_equiv_projectiveLine` がある。最後は該当する因子の条件まで渡す。コンパクト化した底を $\mathbf P^1$ と同定するため、この三つの依存範囲のみを調べる。Lean `v4.30.0` なのでそのまま統合できるとは限らない。まず共通版での import と `#check`、`#print axioms` を試し、移植負担が大きければ末尾の代替経路を評価する。使用する個々の定理について監査し、同プロジェクトの他の定理の検証報告を流用しない。
+**最初の互換性試験**　別の Lean プロジェクト [jacobian-challenge](https://github.com/mrdouglasny/jacobian-challenge/tree/8ce1ec28aed1c78b3b39d0bae26e2858c82f5143/Jacobians/RiemannSurface) の `GenusZeroBackward`、`GenusZeroForward`、`DegreeOneGenusZero` に `genus_eq_zero_of_simplyConnectedSpace`、`exists_degreeOne_of_genus_zero`、`degreeOne_equiv_projectiveLine` がある。最後は因子の条件も必要。この三モジュールの静的 import を追うと Jacobians 108、KirovDolbeault 305 モジュールに達し、Lean は v4.30.0。範囲内に未証明箇所もあるが、当該定理への依存を意味しない。上流の [公理検査](https://github.com/mrdouglasny/jacobian-challenge/blob/8ce1ec28aed1c78b3b39d0bae26e2858c82f5143/docs/axiom-report.txt) は関連定理のもの。共通版で三宣言を個別に検査するまでは依存に加えない。まず既に導入した六次元球面プロジェクトのモジュラー関数を用いる。
 
 ## 解析側の短縮案
 
@@ -47,6 +47,12 @@ $$
 
 最初の五つの $v_i$ の表す頂点で右の辺を左へ移す。残りの頂点は一軌道で、$A_1\cdots A_5=\left(\begin{smallmatrix}1&-19\\0&1\end{smallmatrix}\right)$。六つの端を埋めると頂点6、辺5、面1で、辺の像は木になる。**証明課題**は辺の両側の座標、端の帯と一本の円周、自由で固有不連続な作用と基本領域、正向きの周回と積の順序。行列の積が単位であるだけではこれらは出ない。一般の多角形定理の代わりに五対の半円領域の交わりを調べ、貼った曲面で直接解析接続する方法も使える。
 
+**標識の短縮案**　[有限置換](../S3xS3/Decagon/Dessin.lean) は五枚の扇と三枚の外側の三角形の24本の向き付き辺に対して、巡回、対合、連結性、端の分解と各端の帰還行列を検証する。辺の対応は両端の原始ベクトルで符号を許し、幅19の帰還は符号まで固定した。これで作用の固有性や基本領域の証明は済まない。
+
+[Schütt–Top の命題1.1](https://arxiv.org/pdf/math/0510063) を用いて $J=4A^3/(-27D)$ とする。[有理関数の計算](../S3xS3/Decagon/Belyi.lean) では $A,B,D$ の根数と単純性、$J$ の有限部の臨界値、分子の重複度、分母との次数差19を Lean で確認した。次は [上流の exactNormalizedModularJUniformization](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/SphereSixComplex/Prerequisites/Periods/Uniformization/ModularJ/ModularForms.lean) の商・正則被覆・楕円点・尖点のデータを試す。この定理自体のビルドと公理検査は残る。$J$ には無限遠の極があるので、上の六点を全て有限値に直す Möbius 変換も必要。
+
+**同定に向けた未形式化の議論**　分岐分割 $3^8,2^{12},19\cdot1^5$ をもつ連結な向き付き dessin で二価頂点を消すと、8頂点12辺の三価グラフになる。五つの一角形で相異なる五頂点にループがつく。三価性から一つのループが両側で一角形になることはない。これらを外すと8頂点7辺の連結グラフ、すなわち葉が五つ、内部頂点が三つの木となる。内部頂点は道をなし、その両端の葉の交換、道の反転、各ループの両端の交換で巡回順の選択を合わせられる。従って標識なしの同型類は一つとなるはずである。実際の証明では二つの被覆からこのデータを取り出し、同型で五端を標識し直して正の冪単持ち上げを合わせる必要がある。
+
 コンパクト化の双正則座標 $T$ を取り、尖点値 $a_i$ を全て有限とする。$t\in\mathbb H$ として
 
 $$
@@ -57,7 +63,7 @@ $T$ の一位の極では分子・分母の極の次数はともに六で相殺�
 
 ### 2　二つの原始関数と整数拡大
 
-[Primitives](../Bridge/Primitives.lean) の `Marked.exists_primitives` は、上半平面上で各点が単純極か、正則で導関数非零かつ六値を避けるという局所仮定から、極での相殺・平方根・以下の二段の原始関数を与える。`PrimitiveData.nonzero_projection` は任意の積分定数に対する射影の非消滅を示す。座標の存在、尖点の符号、以下の周回の導出とコンパクト化による定数性は未証明。
+[Primitives](../Bridge/Primitives.lean) の `Marked.exists_primitives` は、上半平面上で各点が単純極か、正則で導関数非零かつ六値を避けるという局所仮定から、極での相殺・平方根・以下の二段の原始関数を与える。`PrimitiveData.nonzero_projection` は任意の積分定数に対する射影の非消滅を示す。座標の存在、尖点の符号と極限、コンパクト化による定数性は未証明。
 
 $dF=f(t)(t,1)^{\mathsf t}dt$ と $dh=\det(F,dF)$ を順に積分する。各尖点の枠で $F$ は定ベクトルと $O(q(1+|\log q|))$ の和。特に $F(A_i t)=A_i F(t)+k_i v_i$ で、極限 $F^{(i)}$ は $n_i\det(v_i,F^{(i)})=-k_i$ を満たす。$h$ の変化は微分してから同じ極限で定数を決めると
 
@@ -81,6 +87,10 @@ $(z,w)\mapsto(z,(ct+d)^{-1}w+L_{Mt}(C_i^1)z)$
 とする。$L_{Mt}(Mx)=L_t(x)/(ct+d)$ より二つの周期のずれは $C_i^1,C_i^2$ に対応し、$f(t)dt\wedge dz\wedge dw$ は不変。必要なら第二基底元と第二列の符号を同時に変える。各端で $(I-M)x=C_i^1,(I-M)y=C_i^2$ の整数解を取り、不変な持ち上げに替えて $w-L_t(x)z$ を使う。$-L_t(F/B+\tau x-y)$ が一価正則に延びることは、尖点枠で括弧内の極限が固定直線に入り残部が対数を掛けても零に収束することから示す。
 
 [Period](../S3xS3/Decagon/Period.lean) の `period_of_fixed` は各端の係数を幅で割って記録する。上の二つの周回式が定める六変換の合成に固定点があり、平行移動で全係数を消せないと仮定すると、規格化したパラメータの一意性と $\tau^2+\tau+5=0$ および非実性を与える。[Torus](../S3xS3/Decagon/Torus.lean) では格子全体の対応と商の同相、四つの円の積による標識とその変換を証明した。[Family](../S3xS3/Decagon/Family.lean) は連続な周期の下で、標識付きの底上の変動する格子による商を直積と同定する。これだけでは複素多様体の大域的な商は得られない。
+
+[Continuation](../Bridge/Continuation.lean) の `Cusp` は $g$ の一次分数変換の式、上半平面への写像、分母の非消滅、重さ三の等式、ある点列とその像での三原始関数の共通極限および極限が決める係数を記録する。コードの係数は本文の $k_i/n_i$ である。`fixed_from_six` はこの局所条件と微分方程式から六変換の閉性を証明する。`family_from_six` はさらに非自明性を仮定して標識付き上半平面での族と固有性を与える。
+
+[Jacobian](../S3xS3/Decagon/Jacobian.lean) の `regular_volume` は三角型の正則座標変換の芽について三形式の変換則を証明した。`node_volume` は順序 $(q,z,x)$ で $dq\wedge dz\wedge dx/x=dx\wedge dy\wedge dz$ を $x\ne0$ で保証する。この式により中心にも使える係数候補が得られる。
 
 ### 3　充填と貼り替え
 
@@ -119,6 +129,6 @@ $$
 
 1. 直下と Bridge を独立に再ビルドし、[検証手順](../README.md) の主要な宣言を調べる。一般の分類や束のライブラリを新設せず、個々の上流の仮定を照合する。
 2. 三つの難所を小さく試す。底の種数零から座標を得ること、幅19で二つの積トーラスの差を表すこと、標準 $S^6$ に標準逆手術を施すこと。この段階で依存版の衝突や不足する補題を確定する。
-3. 底の一意化が最大の負担なら [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の具体的多項式から $j$ を作り、`SphereSixComplex.Prerequisites.Periods.Uniformization.ModularJ` 以下の分岐・尖点計算を移す道を比較する。この場合も分岐被覆と六周回の標識付き同定が必要。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) の候補行と幅の一致で代用しない。二案を同時に実装しない。
+3. 底の一意化にはまず [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の具体的多項式を用い、`SphereSixComplex.Prerequisites.Periods.Uniformization.ModularJ` 以下の分岐・尖点計算との接続を試す。この場合も分岐被覆と六周回の標識付き同定が必要。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) の候補行と幅の一致で代用しない。二案を同時に実装しない。
 4. 十角形から正則体積形式をもつコンパクト三次元多様体まで、標識から整数位相まで、微分同相の認識までの三部分を独立にビルドする。途中で未解決の入力を構造体のフィールドや定理の仮定として公開する。仮定を全て構成できた時だけ存在定理とする。
 5. 固定した `lean-toolchain` と `lake-manifest.json` で `lake exe cache get`、`lake build`、最終定理の `#print axioms` を確認する。[上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) に従い、証明の依存全体を監査する。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。`sorryAx`、独自公理、`native_decide`、解答側から未証明の問題文への依存を除き、固定した問題文と最終定理の型も別に照合する。Lean の実行結果と、使用した参考実装の著者による検証報告は分けて記す。

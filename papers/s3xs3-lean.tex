@@ -1,0 +1,257 @@
+\RequirePackage{fix-cm}
+\documentclass[a4paper,11pt]{ltjsarticle}
+
+% 標準の TeX Live / MacTeX の LuaTeX-ja と和文フォントを使う。
+% 個人のホームディレクトリやOS固有のフォントパスは指定しない。
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25mm]{geometry}
+\usepackage{graphicx,booktabs}
+\usepackage[unicode,pdfusetitle,colorlinks=true,
+  linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命題}
+\newtheorem{lemma}[theorem]{補題}
+\newtheorem{corollary}[theorem]{系}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定義}
+\newtheorem{assumption}[theorem]{仮定}
+\newtheorem{example}[theorem]{例}
+\newtheorem{conjecture}[theorem]{予想}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注意}
+\renewcommand{\proofname}{証明}
+
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{六つの放物変換と正則体積形式\\
+\large 三次元球面の積に対する Lean 形式化の部分結果}
+\author{}
+\date{2026年12月26日\quad v0.1\quad 研究草稿}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+標準の滑らかな $S^3\times S^3$ に正則体積形式をもつ複素構造を
+与える問題を考える．六つの放物変換に対し，二段の原始関数の
+極限と重さ三の変換則から，周期比が満たす二次式を導く．
+さらに整数局所系の一次の鎖とファイバーの外積に現れる関係を計算する．
+これらの補題を Lean で証明した．一方，六つの端をもつ標識付きの
+被覆の解析的実現，特異ファイバーの充填，微分同相型の判定は未完成である．
+\end{abstract}
+
+\section{問題と既存の形式化}
+出発点は別稿\cite{volume}の定理1.1の存在部分である．
+MathOverflow の問題438252\cite{mo}は単連結なコンパクト複素三次元多様体上で
+$K_X\simeq\mathcal O_X$ と $b_2=0,b_3=2$ を同時に要求する．
+本稿では標準の二つの単位球面の積の滑らかな構造を固定する．
+有理 Betti 数だけでは $H_2$ の捩れを判定できないためである．
+目標命題を \code{S3xS3.Target} と書く．
+別稿の原証明とは独立に，必要な格子を標識付き十角形から得る方法を検討する．
+
+\begin{proposition}
+目標命題は，次のデータの存在と同値である．複素解析アトラスをもつ
+三次元多様体 $X$，その実多様体から標準積への微分同相，
+各指定チャート $\phi_i$ の像上の零点をもたない正則関数 $a_i$ で，
+$g_{ji}=\phi_j\phi_i^{-1}$ の定義域上
+\[
+ a_i=(a_j\circ g_{ji})\det_{\C}Dg_{ji}
+\]
+を満たすもの．
+\end{proposition}
+\begin{proof}
+各点での交代三形式は基底上の値で一意に決まる．指定チャートで
+$a_i$ 倍の標準体積形式を引き戻すと，連鎖律から任意の二つの表示は一致する．
+逆に三形式を逆チャートに沿って引き戻し標準基底に評価すると
+同じ変換則を得る．微分同相の逆写像との合成でチャートを積に移すと，
+座標の像と係数は変わらない．移送に使った写像の逆と，もとの実微分同相の
+合成が恒等写像を与えるため，両アトラスは滑らかに両立する．
+\end{proof}
+接空間上の定式化は\cite{mo}の問題文を改変した．
+\code{Volume.lean} と \code{Transport.lean} の \code{target_iff_atlas}
+でこの同値を証明し，移送と実スカラーへの制限に\cite{six}の二モジュールを用いた．
+
+\section{放物変換と原始関数}
+$U=\{t\in\C\mid\operatorname{Im}t>0\}$ とする．
+\begin{proposition}
+$T$ を $U$ 上で各点が単純極または導関数の消えない正則点となる関数とし，
+有限な六つの値 $a_i$ を避けるとする．このとき正則単元 $f$ と正則関数
+$X,Y,H$ で，次の式を満たすものがある．第一式は有理型関数として読む．
+\[
+ f^2=\frac{(T')^3}{\prod_{i=1}^6(T-a_i)},\qquad
+ X'=tf,\quad Y'=f,\quad H'=(X-tY)f.
+\]
+\end{proposition}
+\begin{proof}
+単純極では分子・分母の位数がともに $-6$ であり，他の点でも商の位数は零である．
+正則単元に延長し，単連結性から平方根を取る．Cayley 変換で円板に移し，
+微分の引き戻しを積分してから元に戻せば任意の正則関数の原始関数が得られる．
+$X,Y$ を得た後に同じ操作をもう一度行う．
+\end{proof}
+\code{Marked.exists_primitives} は\cite{six}の平方根と Cayley 変換，
+mathlib の円板上の原始関数定理を用いる．
+
+$v=(p,q)^t$，幅 $n$ に対し，$e=n(p-qt)$，$j=1+qe$ とおく．
+$g(t)=(t+pe)/j$ は行列 $I+nv\det(v,-)$ に対応する．
+\begin{lemma}\label{step}
+$g$ は $U$ を $U$ に写し，$j$ は消えず，$f(g(t))=j^3f(t)$ とする．
+ある点列 $t_m\in U$ について $(X,Y,H)$ が $t_m$ と $g(t_m)$ の双方で
+同じ有限極限 $(a,b,c)$ をもつとする．$k=qa-pb$ として
+\[
+ (X,Y,H)\circ g=(X,Y,H)+(p,q,k)\delta,\qquad
+ \delta=n(pY-qX+k).
+\]
+\end{lemma}
+\begin{proof}
+$g'=j^{-2}$，$\delta'=ef$ なので最初の二式の両辺の導関数は等しい．
+$\delta(t_m)\to0$ より定数差は零になる．第三式については
+\[
+ j\{X+p\delta-g(t)(Y+q\delta)\}=X-tY+ke
+\]
+を使う．やはり両辺の導関数が等しく，極限から積分定数も一致する．
+特に第三成分の補正の定数項は $+nk^2$ である．
+\end{proof}
+
+\begin{theorem}\label{period}
+補題\ref{step}の仮定を順に
+\[
+ (-2,1),\ (-1,2),\ (1,2),\ (3,2),\ (3,1),\ (1,0)
+\]
+の六方向と幅 $(1,1,1,1,1,19)$ に課す．六つの係数 $k_i$ を一つの
+積分定数の変更で全て零にできないならば，両端の係数を零にする規格化で
+\[
+ (k_i)=(0,A,2A+3B,A+7B,4B,0),\quad B\ne0,\qquad
+ \tau=-A/B,\qquad \tau^2+\tau+5=0 .
+\]
+\end{theorem}
+\begin{proof}
+$(X,Y)$ に $(a,b)$ を加え，$H$ に $aY-bX$ を加えると
+$k_i$ は $k_i-p_ib+q_ia$ に変わる．両端の行列式が $-1$ なので規格化できる．
+右から先に施した六変換の合成は底上で恒等である．
+規格化後の中の四つを $u,v,w,s$ と書くと，最初の二成分の変化は
+\[
+ 5u-9v+13w-16s,\qquad -u+v-w+s .
+\]
+これらが零であることは $A=u,\ B=v-2w+3s$ を用いた表示と同値である．
+第三成分の変化はこの条件下で
+\[
+ u^2+v^2+w^2+s^2-4uv+8uw-11us-4vw+7vs-3ws
+ =-2(A^2-AB+5B^2).
+\]
+閉性からこの値は零である．$B=0$ なら $A=0$ となるので除外され，
+二次式を得る．判別式は $-19$ である．
+\end{proof}
+\code{fixed_from_six} と \code{period_of_fixed} が計算を担う．
+非自明性を幾何から示すには，全係数が零なら $(X-tY)^3f$ がコンパクト化に降り
+尖点で消えることを示せばよい．実際 $X-tY$ の導関数は $-Y$ なので
+恒等的消滅は $Y'=f\ne0$ に反する．最後の微分による矛盾を
+\code{nonzero_projection} で検証した．
+
+\section{正則値上の族と整数計算}
+規格化後の原始関数で $\sigma=-(X-tY)/B$ とおく．
+実四次元空間の点を次の写像で送る．
+\[
+ (x,y,m,n)\longmapsto(m+n\tau,\ x-ty+n\sigma).
+\]
+$t,\tau$ が非実なので第一成分から $m,n$，第二成分から $x,y$ が決まる．
+逆線形写像も連続に変わるからこの写像で整数格子の商をとると，
+標識付きの底と四つの円の積の直積になる．従って射影は固有である．
+この主張は上半平面上で \code{family_from_six} として形式化した．
+また
+\[
+ (t,z,w)\longmapsto(g(t),\,z+u(t),\,j^{-1}w+\ell(t)z+v(t))
+\]
+という形の正則座標変換のヤコビアンは三角行列で，行列式は
+$j^{-3}$ である．従って $f(t)\dd t\wedge\dd z\wedge\dd w$ は不変である．
+\code{regular_volume} はこの変換則を座標変換の芽について証明する．
+節点の局所模型では $(x,y,z)\mapsto(q,z,x)=(xy,z,x)$ の行列式は $x$ なので，
+$x\ne0$ で $\dd q\wedge\dd z\wedge\dd x/x=\dd x\wedge\dd y\wedge\dd z$ となる．
+\code{node_volume} はこの順序での係数の一致を与える．
+
+$L=\Z^4$ とし，$v_i=(p_i,q_i)^t$ の後ろを零で埋めて $L$ に入れる．
+$k_i=k_i^1 A+k_i^2 B$ の係数は定理\ref{period}の表示で取る．
+$d_i=(-q_i,p_i,k_i^1,k_i^2)$，$B_i=I+n_i v_i d_i$ とする．
+\begin{proposition}
+$c=(c_i)\in L^6$ が $\sum_i(B_i-I)c_i=0$ を満たすことは，
+ある一意な $x\in L$ があって全ての
+$c_i-B_{i+1}\cdots B_6x$ が $B_i$ で固定されることと同値である．
+\end{proposition}
+\begin{proof}
+$D$ の列を $n_iv_i$ の最初の二成分とし，$R$ の行を
+$d_iB_{i+1}\cdots B_6$ とする．次の整数行列を使う．
+\[
+ S^t=\begin{pmatrix}-2&2&-1&0&0&0\\-3&4&-2&0&0&0\end{pmatrix},
+\qquad
+ Q=\begin{pmatrix}
+0&-4&-8&-12&-9&-40\\
+0&0&0&0&0&1\\
+0&-1&-2&-2&-1&-3\\
+0&-1&-2&-3&-2&-6
+\end{pmatrix}.
+\]
+直接乗算で $DR=QS=0,\ DS=I_2,\ QR=I_4,\ RQ+SD=I_6$ を得る．
+$t=(d_i c_i)_i$ とすると仮定は $Dt=0$ である．
+従って $t=Rx$ の一意解は $x=Qt$ となる．
+逆は $DR=0$ から従う．
+\end{proof}
+
+\begin{proposition}
+$\bigwedge^2 L$ において，全ての $B_ix\wedge B_iy-x\wedge y$ が生成する
+部分群は，最後の二成分による小行列式の核に等しい．後ろ二つの基底を
+$e_1,e_2$ とすると，任意の整数 $j$ に対し
+$(e_1+jv_6)\wedge e_2$ を追加すれば全体を生成する．
+\end{proposition}
+\begin{proof}
+最後の二成分は不変である．前半の基底の外積を $\omega$ とする．
+$i=1,2,3$ では $d_i(x)=1$ となる前半の $x$ と $y=e_a$ を使うと関係は
+$v_i\wedge e_a-k_i^a\omega$ である．
+$a=1$ の三関係の列 $(-k_i^1,p_i,q_i)^t$ の行列式は一なので
+$\omega$ と $e_1$ との混合項は零になる．前半への射影も全射なので
+$a=2$ の混合項も消える．追加する類の最後の小行列式は一である．
+\end{proof}
+上の二命題は \code{cycle_iff}，\code{mem_variations_iff} と
+\code{kill_fibre} が与える．実際の特異ホモロジーへの適用には，
+第七の周回から来る積トーラスと，幅19の二切断の差の同定が必要である．
+
+\section{底の実現に向けて}
+十角形を，頂点 $(\infty,m,m+1)$ の五枚（$-2\le m\le 2$）と
+$(m,m+1/2,m+1)$ の三枚（$-1\le m\le1$）に分ける．
+向き付き辺の巡回と対合により，端の周期は $1,1,1,1,1,19$ となる．
+\code{Dessin.lean} はこの有限置換，連結性，辺の両端の像，
+一周の行列を検証する．
+
+別の記述に\cite{st}の命題1.1の多項式 $A=f_{\mathrm{ST}},B=2g_{\mathrm{ST}}$ を用いる．
+この節だけ記号 $A,B$ は多項式を表す．
+\[
+ D=4t^5+15t^4+38t^3+61t^2+62t+59,\quad
+ 4A^3-B^2=-27D,\quad 3A'B-2AB'=1026.
+\]
+従って $J=4A^3/(-27D)$ とすると $J-1=B^2/(-27D)$ であり，
+$J'=-4104 A^2B/(-27D)^2$ となる．三多項式は共通根をもたず，
+各根は単純である．実際 $A,B$ の共通根は第二の恒等式に反し，
+一方の根ではその導関数は消えない．$D$ の根では
+分子と分母の微分に関する最後の恒等式から $D'\ne0$ である．
+有限部での重複度と分子・分母の次数差19を \code{Belyi.lean} で検証した．
+射影直線上の被覆としてこれを上の標識に同定し，複素解析的な
+座標 $T$ と尖点での仮定を得ることが次の課題である．
+これに加え，特異ファイバー上での延長，整数位相との比較および
+標準積への実微分同相が残る．
+
+\begin{thebibliography}{9}
+\bibitem{volume} 『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』，
+研究草稿，定理1.1，§§2--6．
+\href{https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex}{reids-fantasy, volume-sphere.tex}.
+\bibitem{mo} \href{https://mathoverflow.net/q/438252}{MathOverflow 438252},
+2023. \href{https://github.com/lefttosolve2/open-math-agents/blob/b3ed6a6c34e79948845d7f88a96a6ab699121aec/statements/mo-438252.lean}{Left to Solve, Lean statement}.
+\bibitem{six} \href{https://github.com/deancureton/sphere-six-complex/tree/b783b990d46c5f5ce02a4ecbbb2c02408b452cde}{deancureton/sphere-six-complex},
+ForMathlib, AtlasTransport, RestrictScalars, AnalyticSquareRoot, Cayley.
+\bibitem{st} M.~Schütt and J.~Top,
+\href{https://arxiv.org/abs/math/0510063}{Arithmetic of the $[19,1,1,1,1,1]$ fibration},
+Proposition 1.1.
+\end{thebibliography}
+\end{document}

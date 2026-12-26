@@ -7,3 +7,6 @@ public import S3xS3.Decagon.Exterior
 public import S3xS3.Decagon.Period
 public import S3xS3.Decagon.Torus
 public import S3xS3.Decagon.Family
+public import S3xS3.Decagon.Belyi
+public import S3xS3.Decagon.Dessin
+public import S3xS3.Decagon.Jacobian

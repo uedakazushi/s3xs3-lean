@@ -12,6 +12,8 @@
 
 上流は [Apache 2.0](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/LICENSE)。移送には上記二モジュールを依存として読み込む。上流の問題文や六次元球面の解答モジュールは import しない。この追加の依存はリポジトリ直下のビルドから独立している。
 
+`target_iff_atlas` はさらに座標関数の条件まで展開する。[Continuation](Continuation.lean) は局所の重さ三の式と共通極限を入力に、原始関数の周回・六周回の閉性を示し、非自明性の仮定の下で標識付きの族を得る。
+
 ## 検証手順
 
 リポジトリ直下で以下を行う。GitHub と mathlib キャッシュへの接続、固定版の Lean が必要。

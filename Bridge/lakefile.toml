@@ -1,6 +1,6 @@
 name = "S3xS3Bridge"
 version = "0.1.0"
-defaultTargets = ["Transport", "Primitives"]
+defaultTargets = ["Transport", "Primitives", "Continuation"]
 
 [[require]]
 name = "s3xs3"
@@ -16,3 +16,6 @@ name = "Transport"
 
 [[lean_lib]]
 name = "Primitives"
+
+[[lean_lib]]
+name = "Continuation"

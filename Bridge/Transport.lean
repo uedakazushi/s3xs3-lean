@@ -1,6 +1,6 @@
 module
 
-public import S3xS3.Statement
+public import S3xS3.Volume
 public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 public import ForMathlib.Geometry.Manifold.AtlasTransport
 public import ForMathlib.Geometry.Manifold.RestrictScalars
@@ -126,9 +126,24 @@ theorem target_iff_exists_model :
   · rintro ⟨M, top, c, m, hK, ⟨d⟩⟩
     exact target_of_diffeomorph d hK
 
+/-- A model, an identification of the underlying smooth manifold, and the
+scalar gluing criterion are exactly the required data. -/
+theorem target_iff_atlas :
+    Target ↔ ∃ (M : Type) (_ : TopologicalSpace M)
+      (_ : ChartedSpace ComplexModel M) (_ : IsManifold I ω M),
+      Nonempty (M ≃ₘ⟮R, P⟯ SphereProduct) ∧
+      ∃ a : M → ComplexModel → ℂ,
+        (∀ p, ContDiffOn ℂ ω (a p) (extChartAt I p).target) ∧
+        (∀ p, ∀ z ∈ (extChartAt I p).target, a p z ≠ 0) ∧ JacobianCocycle a := by
+  rw [target_iff_exists_model]
+  simp only [hasTrivialCanonicalBundle_iff_jacobianCocycle, and_comm]
+
+
 end
 
 end S3xS3
 
 #print axioms S3xS3.target_of_diffeomorph
 #print axioms S3xS3.target_iff_exists_model
+
+#print axioms S3xS3.target_iff_atlas
