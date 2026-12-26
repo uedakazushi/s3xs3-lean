@@ -34,8 +34,7 @@ theorem homology [SimplyConnectedSpace M] [Subsingleton (IntegralSingularHomolog
   exact newHomology (pair A) hp k
 
 def realCoordinates : S3xS3.ComplexModel ≃L[ℝ] Vector 6 :=
-  (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq
-    (by rw [complexModel_rank,finrank_euclideanSpace_fin])).some
+  SphereSixComplex.complexToRealModel
 
 end Surgery
 
@@ -64,19 +63,27 @@ theorem surgery :
   obtain ⟨d⟩ := FramedSurgery.nonempty_smoothBoundaryData (E := Vector 4) A 2
   exact ⟨A,⟨d⟩,Surgery.simply (pair A),Surgery.homology hA d⟩
 
-theorem target_of_real_product :
+def product_of_real :
     let _ := S.realManifold
     let _ := linearRechart (M := S.Model) realCoordinates
-    (S.Model ≃ₘ⟮𝓡 6, S3xS3.P⟯ SphereProduct) → Target := by
+    (S.Model ≃ₘ⟮𝓡 6, S3xS3.P⟯ SphereProduct) →
+      (S.Model ≃ₘ⟮S3xS3.R, S3xS3.P⟯ SphereProduct) := by
   let _ := S.realManifold
   let _ := linearRechart (M := S.Model) realCoordinates
   dsimp only
   intro d
-  exact S.target ((linearRechartDiffeomorph (M := S.Model) (n := ∞) realCoordinates).trans d)
+  exact (linearRechartDiffeomorph (M := S.Model) (n := ∞) realCoordinates).trans d
+
+theorem target_of_real_product :
+    let _ := S.realManifold
+    let _ := linearRechart (M := S.Model) realCoordinates
+    (S.Model ≃ₘ⟮𝓡 6, S3xS3.P⟯ SphereProduct) → Target :=
+  fun d ↦ S.target (S.product_of_real d)
 
 end Six
 
 end S3xS3.Analysis
 #print axioms S3xS3.Analysis.Surgery.homology
 #print axioms S3xS3.Analysis.Six.surgery
+#print axioms S3xS3.Analysis.Six.product_of_real
 #print axioms S3xS3.Analysis.Six.target_of_real_product
