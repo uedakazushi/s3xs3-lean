@@ -1,0 +1,18 @@
+name = "S3xS3Bridge"
+version = "0.1.0"
+defaultTargets = ["Transport", "Primitives"]
+
+[[require]]
+name = "s3xs3"
+path = ".."
+
+[[require]]
+name = "sphere-six-complex"
+git = "https://github.com/deancureton/sphere-six-complex.git"
+rev = "b783b990d46c5f5ce02a4ecbbb2c02408b452cde"
+
+[[lean_lib]]
+name = "Transport"
+
+[[lean_lib]]
+name = "Primitives"

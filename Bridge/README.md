@@ -1,0 +1,28 @@
+# 正則体積形式の標準積への移送
+
+2026-12-26 / v0.1
+
+[研究方針](../research/PLAN.md)・[目標命題](../S3xS3/Statement.lean)・[移送](Transport.lean)
+
+`S3xS3.target_of_diffeomorph` は、複素三次元多様体 $X$ と正則標準束の自明性、実微分同相 $X\to S^3\times S^3$ を入力として、固定した積上の `S3xS3.Target` を得る条件付き補題。`S3xS3.target_iff_exists_model` により、この入力の存在と目標が同値である。$X$ の構成と微分同相の存在は別途証明する。
+
+- 逆微分による三形式の引き戻しを定義し、全射性で非消滅を、連鎖律で逆チャートに沿う係数の一致を示す。
+- [AtlasTransport](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/ForMathlib/Geometry/Manifold/AtlasTransport.lean) の `transportChartedSpace`、`isManifold_transportChartedSpace`、`transportDiffeomorph` を使う。移したチャートの像は元のチャートの像と等しい。
+- [RestrictScalars](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/ForMathlib/Geometry/Manifold/RestrictScalars.lean) の `isManifoldRealOfComplex` で同じアトラスを実数体上に制限し、微分同相を合成して恒等写像の両向きの滑らかさを得る。
+
+上流は [Apache 2.0](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/LICENSE)。移送には上記二モジュールを依存として読み込む。上流の問題文や六次元球面の解答モジュールは import しない。この追加の依存はリポジトリ直下のビルドから独立している。
+
+## 検証手順
+
+リポジトリ直下で以下を行う。GitHub と mathlib キャッシュへの接続、固定版の Lean が必要。
+
+```sh
+cd Bridge
+lake exe cache get
+lake build
+lake env lean Transport.lean
+```
+
+上流の manifest から依存版を固定し、相対依存 VanKampen のパスを新しい作業場所に合わせた。直下で共有する 9 依存のリビジョン一致を検査済み。固定版のローカル取得物を Lake の `--packages` で指定してビルドを確認した。両定理の `#print axioms` は `propext`、`Classical.choice`、`Quot.sound` のみ。外部ネットワークからの新規一括取得は未検証。
+
+[Primitives](Primitives.lean) では上流の `ForMathlib.Analysis.Complex.UpperHalfPlane.Cayley` と `ForMathlib.Analysis.Complex.AnalyticSquareRoot` を使用する。mathlib の円板の原始関数定理を上半平面へ移し、指定した座標から正則平方根・二段の原始関数を得る。仮定と残る問題は[ノート](../research/NOTES.md)に記す。

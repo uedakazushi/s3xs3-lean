@@ -1,0 +1,9 @@
+module
+
+public import S3xS3.Statement
+public import S3xS3.Volume
+public import S3xS3.Decagon.Integral
+public import S3xS3.Decagon.Exterior
+public import S3xS3.Decagon.Period
+public import S3xS3.Decagon.Torus
+public import S3xS3.Decagon.Family
