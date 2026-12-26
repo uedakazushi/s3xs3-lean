@@ -1,6 +1,8 @@
 module
 public import SheetAction
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+public import TauCeti.Analysis.Complex.BranchLogRoot
+import Mathlib.Algebra.Polynomial.Reverse
 
 /-! Local parameters on the branches above the modular cusp. -/
 
@@ -205,7 +207,128 @@ theorem five_fixed : ∃ f : Fin 5 → Sheet, Function.Injective f ∧
     exact (congrArg (fun F : Sheet => F.act ModularGroup.T⁻¹) h.symm).trans
       ((f i).act_cancel _)
 
+/-- The unit left after removing the pole of order nineteen at infinity. -/
+def reverseUnit (u : ℂ) := Q.reverse.eval u / P.reverse.eval u
+
+theorem reverse_unit : AnalyticAt ℂ reverseUnit 0 ∧ reverseUnit 0 ≠ 0 := by
+  have hp : P.reverse.eval 0 ≠ 0 := by
+    rw [← Polynomial.coeff_zero_eq_eval_zero,Polynomial.coeff_zero_reverse,Polynomial.leadingCoeff_ne_zero]
+    intro h
+    have := degree_P
+    simp [h] at this
+  have hq : Q.reverse.eval 0 ≠ 0 := by
+    rw [← Polynomial.coeff_zero_eq_eval_zero,Polynomial.coeff_zero_reverse,Polynomial.leadingCoeff_ne_zero]
+    intro h
+    have := degree_Q
+    simp [h] at this
+  exact ⟨(analytic_eval _ _).div (analytic_eval _ _) hp,div_ne_zero hq hp⟩
+
+theorem reciprocal_infty {u : ℂ} (hu : u ≠ 0) :
+    reciprocal u⁻¹ = u^19 * reverseUnit u := by
+  have he (p : Polynomial ℂ) :
+      p.reverse.eval u * u⁻¹ ^ p.natDegree = p.eval u⁻¹ := by
+    let _ := invertibleOfNonzero (inv_ne_zero hu)
+    simpa only [invOf_eq_inv,inv_inv,Polynomial.eval₂_id] using
+      Polynomial.eval₂_reverse_mul_pow (RingHom.id ℂ) u⁻¹ p
+  rw [reciprocal,← he Q,← he P,degree_P,degree_Q,reverseUnit]
+  simp only [div_eq_mul_inv, mul_inv_rev,inv_pow,inv_inv]
+  calc
+    _ = (u^19 * (u^5 * (u^5)⁻¹)) * (Q.reverse.eval u * (P.reverse.eval u)⁻¹) := by ring
+    _ = _ := by rw [mul_inv_cancel₀ (pow_ne_zero _ hu),mul_one]
+
+/-- Take the local root of a unit and multiply it by the coordinate. -/
+theorem power_coordinate {g : ℂ → ℂ} (hg : AnalyticAt ℂ g 0) (h0 : g 0 ≠ 0)
+    {n : ℕ} (hn : 0 < n) :
+    ∃ t : ℂ → ℂ, AnalyticAt ℂ t 0 ∧ t 0 = 0 ∧ deriv t 0 ≠ 0 ∧
+      ∀ᶠ u in 𝓝 (0:ℂ), t u ^ n = u ^ n * g u := by
+  obtain ⟨v,hv,he⟩ := (TauCeti.exists_eventuallyEq_pow_iff_dvd hg hn.ne').mpr
+    (by rw [hg.analyticOrderAt_eq_zero.mpr h0]; exact dvd_zero _)
+  have hv0 : v 0 ≠ 0 := by
+    intro h
+    apply h0
+    rw [he.self_of_nhds,h,zero_pow hn.ne']
+  refine ⟨id * v,analyticAt_id.mul hv,zero_mul _,?_,?_⟩
+  · rw [((hasDerivAt_id _).mul hv.differentiableAt.hasDerivAt).deriv]
+    simpa using hv0
+  filter_upwards [he] with u hu
+  simp [hu,mul_pow]
+
+/-- Extract the two nineteenth roots locally and compose with a local inverse.
+The resulting function is a parameter, including at zero. -/
+theorem wide_parameter :
+    ∃ φ : ℂ → ℂ, AnalyticAt ℂ φ 0 ∧ φ 0 = 0 ∧ deriv φ 0 ≠ 0 ∧
+      ∀ᶠ w in 𝓝 (0:ℂ), φ w ^ 19 * reverseUnit (φ w) = cuspJ (w ^ 19) := by
+  obtain ⟨u,hu,hu0,hud,hue⟩ := power_coordinate reverse_unit.1 reverse_unit.2 (by decide : 0 < 19)
+  have hA : AnalyticAt ℂ (fun w => uniformization.cusp.cuspUnit (w ^ 19)) 0 :=
+    (show AnalyticAt ℂ uniformization.cusp.cuspUnit ((id : ℂ → ℂ) 0 ^ 19) by
+      simpa using cusp_unit).comp (f := (id : ℂ → ℂ) ^ 19) (x := 0) (analyticAt_id.pow 19)
+  obtain ⟨v,hv,hv0,hvd,hve⟩ :=
+    power_coordinate hA (by simpa using uniformization.cusp.cuspUnit_zero_ne) (by decide : 0 < 19)
+  have hi := local_inverse hu hud
+  rw [hu0] at hi
+  obtain ⟨g,hg,hg0,hgd,hge⟩ := hi
+  have hgv : AnalyticAt ℂ g (v 0) := hv0.symm ▸ hg
+  have hφ := hgv.comp hv
+  have hz : (g ∘ v) 0 = 0 := by rw [Function.comp_apply,hv0,hg0]
+  refine ⟨g ∘ v,hφ,hz,?_,?_⟩
+  · rw [deriv_comp _ hgv.differentiableAt hv.differentiableAt,hv0]
+    exact mul_ne_zero hgd hvd
+  have h₁ := hv.continuousAt.tendsto
+  rw [hv0] at h₁
+  have h₂ := hφ.continuousAt.tendsto
+  rw [hz] at h₂
+  filter_upwards [h₁.eventually hge,h₂.eventually hue,hve] with w hw hw' h
+  rw [← hw',Function.comp_apply,hw,h]
+  rfl
+
+theorem chart_wide : ∃ F : Sheet, F.Chart 19 0 := by
+  obtain ⟨φ,hφ,h0,hd,he⟩ := wide_parameter
+  have ht := q_zero (by decide : 0 < 19)
+  have hu : ∀ᶠ z in atImInfty, φ (q 19 z) ^ 19 * reverseUnit (φ (q 19 z)) = (j z)⁻¹ := by
+    filter_upwards [ht.eventually he,cuspJ_eq] with z hz hz'
+    rw [hz,q_pow (by decide),hz']
+  have hn : ∀ᶠ z in atImInfty, φ (q 19 z) ≠ 0 := by
+    filter_upwards [hu,high_regular] with z hz hr
+    intro h
+    apply inv_ne_zero (regular_iff.mp hr).1
+    rw [← hz,h,zero_pow (by decide : 19 ≠ 0),zero_mul]
+  let u := fun z => (φ (q 19 z))⁻¹
+  have hc : ∀ᶠ z in atImInfty, ContinuousAt u z := by
+    filter_upwards [ht.eventually hφ.eventually_analyticAt,hn] with z h h'
+    exact (h.continuousAt.comp (q_continuous _).continuousAt).inv₀ h'
+  have hj : ∀ᶠ z in atImInfty, J (u z) = j z := by
+    filter_upwards [hu,hn] with z h h'
+    apply inv_injective
+    rw [← reciprocal_eq,show u z = _ from rfl,reciprocal_infty h',h]
+  obtain ⟨F,hF⟩ := sheet_of_germ hc hj
+  refine ⟨F,φ,hφ,h0,hd,?_⟩
+  filter_upwards [hF,hn] with z h h'
+  exact ⟨(congrArg Inv.inv h).trans (inv_inv _),h.trans_ne (inv_ne_zero h')⟩
+
+theorem q_translate (n : ℕ) (a : ℝ) (z : ℍ) :
+    q n (a +ᵥ z) = qParam n a * q n z := by
+  simp only [q,qParam,coe_vadd,← Complex.exp_add]
+  congr 1
+  ring
+
+theorem Chart.translate {F : Sheet} {n : ℕ} {a : ℂ} (h : F.Chart n a) (k : ℤ) :
+    (F.act (ModularGroup.T ^ k)).Chart n a := by
+  obtain ⟨φ,hφ,h0,hd,he⟩ := h
+  let c := qParam n (k : ℝ)
+  have hc : c ≠ 0 := qParam_ne_zero _
+  let m := fun x : ℂ => c*x
+  have hm : HasDerivAt m c 0 := by simpa [m] using (hasDerivAt_id (0:ℂ)).const_mul c
+  have hm0 : m 0 = 0 := mul_zero _
+  have hφm : AnalyticAt ℂ φ (m 0) := by rwa [hm0]
+  refine ⟨φ ∘ m,hφm.comp (analyticAt_const.mul analyticAt_id),by rwa [Function.comp_apply,hm0],?_,?_⟩
+  · rw [deriv_comp _ hφm.differentiableAt hm.differentiableAt,hm0,hm.deriv]
+    exact mul_ne_zero hd hc
+  filter_upwards [(translate_infty k).eventually he] with z hz
+  rw [x_act,modular_T_zpow_smul]
+  exact ⟨hz.1.trans (congrArg φ (q_translate _ _ _)),hz.2⟩
+
 end S3xS3.Analysis.Sheet
 
 #print axioms S3xS3.Analysis.Sheet.chart_one
 #print axioms S3xS3.Analysis.Sheet.five_fixed
+#print axioms S3xS3.Analysis.Sheet.chart_wide
