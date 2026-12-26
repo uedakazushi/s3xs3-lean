@@ -1,6 +1,6 @@
 # 正則体積形式の形式化　数学と実装の対応
 
-2026-12-26 / v0.7　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
+2026-12-26 / v0.8　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
 
 ## 目標を固定する
 
@@ -102,11 +102,11 @@ $(z,w)\mapsto(z,(ct+d)^{-1}w+L_{Mt}(C_i^1)z)$
 
 幅一は [Nodal](../Bridge/Nodal.lean) の一枚、幅19は [WideCharts](../Bridge/WideCharts.lean) の二枚の座標を使う。周期の還元によるコンパクトな代表は [NodalCompact](../Bridge/NodalCompact.lean) と [WideReduction](../Bridge/WideReduction.lean)。[Translation](../Bridge/Translation.lean) の平滑点では第二周期を対数の一周分だけ平行移動する。これらを [Model](../Bridge/Model.lean) に統合し、[CompactModel](../Bridge/CompactModel.lean) でコンパクト性と体積形式を証明した。単連結性やホモロジーはこの存在証明に仮定していない。
 
-単連結性は [SimplyConnected](../Bridge/SimplyConnected.lean) で証明した。[TauCeti の普遍被覆](https://github.com/TauCetiProject/TauCeti/blob/6175f404ffd431300a382afacd94be0098a45e25/TauCeti/AlgebraicTopology/UniversalCover/Covering.lean) に零切断を持ち上げ、ファイバー方向の線形な道で広げる。[ThinCycles](../Bridge/ThinCycles.lean) で前半の全周期、[WideCycle](../Bridge/WideCycle.lean) で幅19の二切断の差、平滑点で $e_2$ の周期が消える。座標の収縮と稠密性による切断の延長は [Lifts](../S3xS3/Lifts.lean)。詳細は原稿参照。[ModelPoincare](../Bridge/ModelPoincare.lean) は第一 Hurewicz 定理と整数双対性から $H_0,H_1,H_5,H_6$ を決定し、$H_2=0$ の下で $H_4=0$ と $H_3$ の捩れなしを示す。$H_3$ の基底にはさらに有限生成性と Euler 数零を仮定している。
+単連結性は [SimplyConnected](../Bridge/SimplyConnected.lean) で証明した。[TauCeti の普遍被覆](https://github.com/TauCetiProject/TauCeti/blob/6175f404ffd431300a382afacd94be0098a45e25/TauCeti/AlgebraicTopology/UniversalCover/Covering.lean) に零切断を持ち上げ、ファイバー方向の線形な道で広げる。[ThinCycles](../Bridge/ThinCycles.lean) で前半の全周期、[WideCycle](../Bridge/WideCycle.lean) で幅19の二切断の差、平滑点で $e_2$ の周期が消える。座標の収縮と稠密性による切断の延長は [Lifts](../S3xS3/Lifts.lean)。詳細は原稿参照。[ModelPoincare](../Bridge/ModelPoincare.lean) は第一 Hurewicz 定理と整数双対性から $H_0,H_1,H_5,H_6$ を決定し、$H_2=0$ の下で $H_4=0$ と $H_3$ の捩れなしを示す。前提の $H_2=0$ と有限生成性は下記で解消し、$H_3$ の二元基底には Euler 数零が残る。
 
 ## 整数位相を小さい行列で検証する
 
-[volume_decagon.py](../scripts/volume_decagon.py) は `python3 scripts/volume_decagon.py` で実行する。必要なのは Python 3 と SymPy。[Integral](../S3xS3/Decagon/Integral.lean) では $[R\ S]$ の逆を上下 $Q,D$ に分け、積の五等式を `decide +kernel` で証明した。ここから `exact_RD`、グラフの鎖模型の `cycle_iff` と `kill_cycles` を得る。[Exterior](../S3xS3/Decagon/Exterior.lean) の `mem_variations_iff` と `kill_fibre` は六つの小行列式を座標とした整数外積の関係。幾何との同定は別に必要。
+[volume_decagon.py](../scripts/volume_decagon.py) は `python3 scripts/volume_decagon.py` で実行する。必要なのは Python 3 と SymPy。[Integral](../S3xS3/Decagon/Integral.lean) では $[R\ S]$ の逆を上下 $Q,D$ に分け、積の五等式を `decide +kernel` で証明した。ここから `exact_RD`、グラフの鎖模型の `cycle_iff` と `kill_cycles` を得る。[Exterior](../S3xS3/Decagon/Exterior.lean) の `mem_variations_iff` と `kill_fibre` は六つの小行列式を座標とした整数外積の関係。実際のモデルへの適用には、以下のグラフによる説明を双対化して使用した。グラフや相対群そのものの同定は Lean の前提に含めていない。
 
 $B=\mathbb Z^2\oplus\mathbb Z^2$ の後ろ二成分の基底を $e_1,e_2$ とする。$v_i=(p_i,q_i)$ を前半に入れ、
 $d_i=(-q_i,p_i,k_i^1,k_i^2)$、$B_i=I+n_i v_i d_i$ とする。$k_6^1=k_6^2=0$。周回を右から先にたどり、ファイバーを運ぶ行列が $B_i$ となる向きでグラフに印を付ける。被覆変換と持ち上げた道の帰還写像が逆になる場合は生成ループを逆向きに取る。第七端の周回は積またはその逆を使う。
@@ -122,14 +122,20 @@ $$
 3. ファイバー部分は $\bigwedge^2 B$ の余不変群から来る。前半の標準面積元を $\omega$ とする。$i\le5$ で $d_i(x)=1$、$d_i(e_a+y)=0$ となる前半の $x,y$ をとり、$x\wedge(e_a+y)$ の変化から $v_i\wedge e_a-k_i^a\omega=0$。$a=1$ の最初の三関係の列 $(-k_i^1,p_i,q_i)^{\mathsf t}$ の行列式は一。従って $\omega$ と前半の $e_1$ との積が消え、$v_1,v_2,v_3$ が前半を張るので $a=2$ の混合項も消える。最後に幅19の両メリディアンと $e_2$ の積の差で $(e_1+jv_6)\wedge e_2$ が消える。以上の積トーラスが充填側で境界になること、差がこの外積を与えることは行列の計算とは別に証明する。
 4. 滑らかなトーラスと各局所充填の Euler 数が零であることを、既存の写像トーラス・ブーケの計算、中心への収縮または被覆の加法性で示す。単連結性、整数 $H_2=0$、$\chi=0$ から双対性と普遍係数定理で $H_3=\mathbb Z^2$。この段階で最小 Betti 数の目標が得られる。
 
-### 二次コサイクルによる短縮案
+### 二次コサイクルの降下で解決した部分
 
-以下は整数位相のうち $H_2$ を直接扱う未検証の案。任意の三角形にその特異二鎖の三境界を法とした類を対応させる。この二次コサイクルが開被覆に従属する三角形上で辺の関数のコバウンダリなら、上流の小さい鎖の擬同型から $H_2=0$ が従う。捩れを見落とさない。単連結性の証明と同じ持ち上げを一段高い次数で行う。
+[ModelHtwo](../Bridge/ModelHtwo.lean) の `Six.hTwo` と `integral_volume_model` を検証した。整数係数で捩れも含めて $H_2=0$。証明は[原稿](../papers/s3xs3-lean.tex)の「二次コサイクルと整数第二ホモロジー」。グラフの実現や積トーラスの外積との比較の代わりに [CochainFlux](../Bridge/CochainFlux.lean) の交換子と [PeriodErrors](../Bridge/PeriodErrors.lean) の周回のずれを使い、[Alternating](../S3xS3/Decagon/Alternating.lean) と [DualCycles](../S3xS3/Decagon/DualCycles.lean) の双対形を適用する。
 
-1. 可縮な領域では辺上の原始コチェインを選ぶ。ホモトピーに沿う移送は辺の掃く正方形を二分し、二つの値の差を取る。三角形上の検証は区間と三角形との積が可縮なことに帰着できる。零切断上の原始コチェインをこの方法でファイバー方向に延長すると標識上で周回群に不変になる。
-2. 格子平行移動による差は一次コサイクル。二つの移動の交換子はファイバー格子上の交代双線形形式である。幅19で二切断の差と $e_2$ との組に対し、両方の積トーラスが中心まで延びることから零を得れば、上記の外積計算が使える。平滑点で $e_2$ によるずれもこれで扱える。
-3. 平行移動の差を頂点の関数で積分し、交換子の消滅から格子の作用を持ち上げる。周回ごとのずれは $\ker d_i$ で消えるので $d_i$ の倍数。六周回の積から係数の列は $R$ を消し、$RQ+SD=I$ によって $D$ を経由する。前半二成分でこれを補正し、後半で幅19の第二切断と平滑点に合わせる。
-4. 商に降ろした原始コチェインと端の局所原始コチェインとの差は、穿孔した座標領域でメリディアン上の値が消えれば頂点関数の差になる。稠密な共通部分で値を揃えた後、欠けた点上でも芽を一つずつ選んで調整し小さい辺に降ろす。節点の両軸を別々に照合する必要がある。
+- [UniversalTwo](../Bridge/UniversalTwo.lean) の係数は $C_2/∂C_3$。可縮な空間からの引き戻しに解が存在すれば十分。[SmallTriangles](../Bridge/SmallTriangles.lean) で上流の開被覆の擬同型を利用する。未規格化の鎖なので [Prism](../Bridge/Prism.lean) で静止したホモトピーの寄与を差し引く。
+- 交換子は最初は各ファイバーで測る。標識付きの全空間には平滑点の穿孔があるので、そこでの積分可能性を先取りしない。[CuspCaps](../Bridge/CuspCaps.lean) の幅19の二切断の差から全交換子が消え、[CentralCaps](../Bridge/CentralCaps.lean) で平滑点のずれを戻せる。この順序で [PeriodPrimitive](../Bridge/PeriodPrimitive.lean) の全空間での積分が成立する。
+- [EightDiscs](../Bridge/EightDiscs.lean) の八円板と [BoundaryMaps](../Bridge/BoundaryMaps.lean) の各軸を比較する。幅19の第二座標では二切断が逆順になる。[GlueEdges](../Bridge/GlueEdges.lean) では全ての重なりを連結と仮定する必要はない。
+- [ModelFinite](../Bridge/ModelFinite.lean) の `Six.homologyComparison` で Wikipedia の整数加群版から加法群版へ移る。DifferentialGeometry の係数は持ち上げた整数なので、そちらには上流の `IntegralSingularComparison.homologyIso` を使う。両者を定義的に同一視しない。
+
+### Euler 数の計算
+
+[DimensionBound](../Bridge/DimensionBound.lean) の `Six.finite_six` と `Six.open_bound` は証明済み。以下は次の候補。上流の `integralMayerVietorisExactSequence_of_isOpen` と `integralMayerVietorisEulerAdditivitySeven_of_finiteSix` による開集合の有限和を使う。通常部分は六点を除く平面上の四次元トーラス束である。有限個の凸開集合で底を覆い、各交わりでは底の被覆の持ち上げと既存の `Family.trivialization` を使える。
+
+端では通常部分に平滑な層を追加し、最後に節点の層を追加する方法がある。横断座標が零の層では残りの対数座標の同一視は平行移動になる。トーラス方向に有限開被覆を取り、交わりごとに正規方向の球と穿孔球で Euler 数の変化を測る。層がコンパクトでないときは局所同相写像の単射な近傍の半径を一様に取れるとは限らない。各層の寄与が零であることと、層の表示と被覆の正当化は未証明。
 
 ## 微分同相への最後の手術
 

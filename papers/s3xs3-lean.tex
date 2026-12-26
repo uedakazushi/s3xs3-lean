@@ -32,7 +32,7 @@
 \title{六つの放物変換と正則体積形式\\
 \large 三次元球面の積に対する Lean 形式化の部分結果}
 \author{}
-\date{2026年12月26日\quad v0.7\quad 研究草稿}
+\date{2026年12月26日\quad v0.8\quad 研究草稿}
 \begin{document}
 \maketitle
 
@@ -48,6 +48,8 @@ Schütt--Top の多項式を二変数の不分岐被覆に拡張して，
 六つの特異ファイバーの充填と平滑点での貼り替えを行い，
 正則体積形式をもつコンパクト複素三次元多様体を Lean で構成した．
 普遍被覆への切断の構成により，この多様体が単連結であることを証明した．
+さらに特異二鎖を三境界で割った群に値を取るコサイクルを用い，
+整数第二ホモロジーが消えることを示した．第三ホモロジーは有限生成自由である．
 標準の積への微分同相は未証明である．
 \end{abstract}
 
@@ -62,6 +64,10 @@ $K_X\simeq\mathcal O_X$ と $b_2=0,b_3=2$ を同時に要求する．
 楕円曲面の式は\cite{st}，モジュラー関数の商と被覆は\cite{six}に依拠する．
 この二つをつなぐ際に，スケール変数を残すことで楕円点での分岐を取り除き，
 三角形の有限置換の剛性を用いて周回の行列を決める．
+整数第二ホモロジーについては，別稿の相対群と積トーラスの計算を，
+小さい特異鎖と八つの横断円板上の方程式に置き換える．
+第\ref{sec:second}節では\cite{six}の単体・切除・双対性，
+\cite{morse}の有限生成性と\cite{dg}の次元評価を利用する．
 
 \begin{proposition}
 目標命題は，次のデータの存在と同値である．複素解析アトラスをもつ
@@ -222,8 +228,8 @@ $\omega$ と $e_1$ との混合項は零になる．前半への射影も全射�
 $a=2$ の混合項も消える．追加する類の最後の小行列式は一である．
 \end{proof}
 上の二命題は \code{cycle_iff}，\code{mem_variations_iff} と
-\code{kill_fibre} が与える．実際の特異ホモロジーへの適用には，
-第七の周回から来る積トーラスと，幅19の二切断の差の同定が必要である．
+\code{kill_fibre} が与える．第\ref{sec:second}節では
+これらの双対形を，格子の持ち上げとその交換子に適用する．
 
 \section{モジュラー関数と六端の標識}
 十角形を，頂点 $(\infty,m,m+1)$ の五枚（$-2\le m\le 2$）と
@@ -762,11 +768,186 @@ Lean の \code{Six.simply} と \code{simply_connected_volume_model} が
 この結論を与える．三つの周期の計算はそれぞれ \code{ThinCycles}，
 \code{WideCycle}，\code{SimplyConnected} にある．
 
+\section{二次コサイクルと整数第二ホモロジー}\label{sec:second}
+
+\begin{theorem}\label{thm:h2}
+上で構成した $M$ は $H_2(M;\Z)=0$ を満たす．
+\end{theorem}
+
+\subsection{小さい三角形上の方程式}
+特異鎖は整数係数とする．$C_k(X)$ を鎖群とし，
+\[
+ G_X=C_2(X)/\partial C_3(X),\qquad
+ \Omega_X(\sigma)=[\sigma]\in G_X
+\]
+とおく．一般のアーベル群 $G$ に値を取る辺の関数 $b$ について
+$\delta b(\sigma)=b(\sigma_{12})-b(\sigma_{02})+b(\sigma_{01})$
+と書く．頂点の関数 $a$ には $\delta a(p)=a(p(1))-a(p(0))$ を使う．
+コチェインには連続性を課さず，退化単体も含める．
+
+\begin{lemma}
+各点のある開近傍に含まれる全ての三角形で
+$\delta b=\Omega_X$ となる単一の $b$ があれば，$H_2(X;\Z)=0$ である．
+また，可縮な $Y$ と連続写像 $f:Y\to X$ に対して
+$\delta c=f^*\Omega_X$ となる $c$ がある．
+\end{lemma}
+\begin{proof}
+近傍の開被覆に従属する小さい特異鎖の複体の包含は擬同型である
+（\cite{six} の開被覆に対する切除）．小さい二サイクル $z$ の
+$G_X$ での類は $b(\partial z)=0$ なので第一の主張を得る．
+第二の主張は $Y$ の中で考えればよい．基点から各点 $y$ への道 $r_y$ を取り，
+各辺 $p$ に対し $p-r_{p(1)}+r_{p(0)}$ を境界とする二鎖を選ぶ．
+これは $H_1(Y)=0$ による．その類を $G_Y$ で取れば，三角形での交代和は
+三角形自身の類になる．両者の差は二サイクルで $H_2(Y)=0$ だからである．
+$f$ によって $G_X$ に送ればよい．
+\end{proof}
+これらは \code{SmallTriangles} と \code{UniversalTwo} にある．
+以下，任意の三角形の関数 $\Omega$ で，可縮空間からの引き戻しに対して
+上の第二の主張を満たすものを取る．これを \code{Solvable} と呼ぶ．
+同じ写像に沿った二つの解の差は閉じている．単連結空間上では閉じた
+辺の関数は頂点の関数の差になる．実際，二辺を連結した値は三角形の
+関係から和であり，両端を固定したホモトピーによる不変性は正方形を
+二分して従うので，基点からの道で積分すればよい．
+
+\subsection{標識付き被覆での交換子}
+$V=A\times\C^2$，$F:V\to P\subset M$ を前節の標識付きの写像とする．
+$\sigma_0:\C\to M$ 上で解を一つ選び，$V$ の零切断に引き戻した上で，
+直線のホモトピーに沿って解 $b$ を $V$ に広げる．具体的には，
+ホモトピーが辺から掃く正方形での二つの三角形の $\Omega$ の差を加え，
+始点で静止したホモトピーの同じ差を引く．この操作の $\delta$ は
+終点と始点の $\Omega$ の差を与える．確認は各三角形と区間の積で
+$\Omega$ を辺の関数の $\delta$ と書いて境界を相殺すればよい．
+静止分を引いたので零切断では元の解と等しい．ホモトピーは標識変更と
+可換なので $b$ は $\Gamma$ 不変である（\code{Prism}，\code{RadialPrimitive}）．
+
+$F$ を保つ変換 $u$ について $u^*b-b=\delta a$ なら $(u,a)$ を
+持ち上げと呼ぶ．可換な $u,v$ の持ち上げ $(u,a),(v,d)$ に対し，
+\[
+ [u,v]_b=d(x)+a(vx)-a(x)-d(ux)
+\]
+は道連結な定義域で定数である．二通りの合成から得た頂点関数の差の
+$\delta$ が零だからである．持ち上げの選び方や $b$ への頂点関数の
+コバウンダリの加算によらず，変換の積に関して加法的である．
+周期 $v\in L$ の平行移動を $T_v$ と書く．各ファイバーの被覆空間
+$\C^2$ 上では $T_v$ は持ち上げをもち，交換子は $L$ 上の交代双線形形式になる．
+底の道に沿って $[0,1]\times\C^2$ 上に引き戻せば，両端で同じ値を取る．
+標識変更との両立性から全ての $B_i$ の下で不変である．この段階では
+$V$ 全体での持ち上げの存在を使っていない．
+
+端の小円板を $\Delta$，$D=\{t\in\C\mid E(t)\in\Delta\}$ とする．
+$D\times\C^2$ 上の写像が
+\[
+ (t,w)\longmapsto (E(t),w-s(t))\in\Delta\times\C^2
+\]
+を通じて延びるとする．$s(t+1)-s(t)=e(E(t))$ とし，
+$u(t,w)=(t+1,w+e(E(t)))$ を取る．円板まで延びる周期による
+平行移動 $v$ に対し $[u,v]=0$ である．実際，延長先で解を取れば
+その引き戻しに対する $u$ の補正は零に，$v$ の補正は延長先からの
+引き戻しにできる．周期が延長先の写像を保つことは稠密性による．
+$D\times\C^2$ は可縮なので解を替えても交換子は変わらない．
+
+各尖点で $s=0$ としてこれを適用する．固定周期は局所基底で
+$t$ による多価な項が消え，円板まで延びる．幅19ではさらに
+$s(t)=(t,jt)$ を使える．二つの交換子の差を $v=T_{e_2}$ に対して取ると，
+$[T_{e_1+jv_6},T_{e_2}]=0$ となる．従って先の外積計算から
+全ての周期間の交換子は零である．平滑端では $e_2$ によるずれを加えた
+一周と任意の周期との交換子が零なので，ずれのない一周でも零になる．
+この計算は \code{CochainFlux}，\code{FibreFlux}，\code{DiscCylinder}，
+\code{CuspCaps}，\code{CentralCaps} にある．
+
+\subsection{周期の持ち上げと商への降下}
+$T_v^*b-b$ は閉じている．ファイバー方向の収縮によって，これが完全で
+あることを示すには零切断への制限を扱えばよい．平滑端の小円板の
+上半平面への逆像は互いに素な開シートに分かれる．各シートの穿孔部分で
+零切断への制限は完全である．実際，対数被覆で積分すると，一周による
+変化は直前に求めた交換子なので零である．他のシートへは標識を
+変えて同じ計算を適用する．各シートでの頂点関数を合わせ，これに
+対応するコバウンダリを引き，除いた点を通る辺には零を与える．
+こうして上半平面上の小さい三角形で閉じた辺の関数を得る．
+小さい鎖の擬同型と上半平面の可縮性により小さい辺上で積分できる．
+元の開部分の任意の辺に戻すには，その辺の区間上で差を積分する．
+局所定数な関数は区間で定数だから両端の値が一致する．これで
+$T_v^*b-b=\delta a_v$ が $V$ 全体で解けた（\code{PeriodPrimitive}）．
+
+持ち上げの群は先の交換子の消滅により可換である．自由アーベル群
+$L$ の四つの基底元の持ち上げを選び，その線形結合を使うと
+\[
+ a_{v+w}(x)=a_v(x)+a_w(T_v x)
+\]
+となる．第 $i$ 周回の標識変更を $g_i$ とすると，
+$\ell_i(v)=a_{B_iv}(g_i x)-a_v(x)$ は $x$ に依存しない準同型である．
+固定周期ではこの差は尖点の一周との交換子から零である．
+$g_1\cdots g_6=1$ から
+$\sum_i\ell_i(B_{i+1}\cdots B_6 v)=0$ も得る．そこで
+$\partial c=\sum_i(B_i-I)c_i$ とおくと，先の整数行列の命題より
+$\sum_i\ell_i(c_i)$ は $\ker\partial$ で零である．
+像は前半の $\Z^2$ 全体である．これは各 $d_i$ が原始で $DS=I_2$
+であることによる．よって，後半二成分で零と定めることにより
+$\ell_i(v)=r(B_iv)-r(v)$ という準同型 $r:L\to G$ を得る．
+$a_v$ から $r(v)$ を引けば標識変更と両立する．
+これが \code{LatticeSplitting}，\code{DualCycles}，
+\code{PeriodErrors} の構成である．
+
+各軌道の代表を取り，$u(T_v x)-u(x)=a_v(x)$，
+$u(gx)=u(x)$ を満たす頂点関数を選ぶ．標識の作用が底で自由であり，
+同じ標識での格子の表示が一意なので矛盾しない．
+零切断での値を同じ底の各点の値から引いて，零切断で零とする．
+すると $b-\delta u$ は $P$ に降りる．実際，辺と三角形は
+いずれも $V$ に持ち上がり，二つの持ち上げは一つの標識変更と
+一つの格子移動で移り合う．降下後の解を $B$ とする．
+
+零切断を通る六つの横断円板では $B$ は最初の解と一致する．
+幅19の第二円板と平滑端の円板では，円板上で別に解を選び，
+対数被覆上で $B$ との差を積分したときの一周の増分を $k,l$ とする
+（差の順序は円板の解から $B$ を引く）．さらに
+$a_v$ から後半二成分で $k,l$ を取る準同型を引く．標識変更は後半を
+保つので降下は保たれ，二円板の増分はそれぞれ $k,l$ だけ減る．
+これは二つの一周の変位が $e_1+jv_6,e_2$ だからである．
+増分が消えたので積分は穿孔円板に降りる．中心で任意に値を与え，
+コバウンダリを引けば，八円板で同時に一致する解が得られる．
+これが \code{Six.compatible_edge} である．
+
+\subsection{二つの軸での比較と貼り合わせ}
+節点では $x_0x_1\in\Delta$ という可縮な定義域を使う．
+幅19での第三座標は $E(x_2)$ として対数を取っておく．
+局所解と $B$ の差を
+\[
+ (t,u,w)\longmapsto(E(u),E(t-u),w),\qquad t\in D
+\]
+の上で積分する．$(t,u)\mapsto(t+1,u)$ と
+$(t,u)\mapsto(t+1,u+1)$ による増分はそれぞれ $u=0,u=t$
+で計算できる．これらは $(1,Q,0),(Q,1,0)$ の円板に対応する．
+幅一では両方とも第一切断と一致する．幅19では第三座標は指数化後に
+$1$ で，第一チャートでは第一，第二切断の順に，第二チャートでは
+逆順に一致する．最後の一致には $(Q,Q)$ と $(1,1)$ の同一視を使う．
+従って両増分は消え，積分は通常部分に降りる．各辺は連続な対数を
+取って持ち上げられるため，頂点補正によって通常部分の全ての辺で
+$B$ と一致させられる．平滑端は第一座標だけを指数化して同様に扱う．
+各点で局所逆写像を取ると，開近傍 $U_i$ とその上の解 $b_i$ を得る．
+
+\begin{proof}[定理\ref{thm:h2}の証明の結び]
+各点は可縮な開近傍で $P$ との交わりが空でなく道連結なものを
+任意に小さくもつ．座標内で小円板の積を使えばよい．
+二つの解の差をこのような近傍で $\delta a$ と書くと，
+$a$ は $P$ 上で定数なので零に規格化できる．各頂点 $x$ ごとに
+基準の解 $d_x$ を近傍上で一つ選ぶ．$x\in U_i$ に対し，$x$ から
+$P$ へ向かう十分短い辺 $p$ で $r_i(x)=d_x(p)-b_i(p)$ とする．
+規格化した頂点関数を使えばこれは辺によらない．
+$b_i-b_j=\delta a$ の上の規格化では $r_i-r_j=a$ となるから，
+$b_i-\delta r_i$ は重なりで局所的に一致する．重なりの中の任意の辺に
+沿って区間上に引き戻すと，差は閉じていて局所的に零であるから零になる．
+よって小さい辺に共通の解を定められる．その他の辺には零を与えればよい．
+$\Omega=\Omega_M$ に最初の補題を適用して結論を得る．
+\end{proof}
+局所比較は \code{EdgeTurns}，\code{NodeEdges}，\code{BoundaryMaps}，
+貼り合わせは \code{GlueEdges} にあり，\code{ModelHtwo} の
+\code{Six.hTwo} と \code{integral_volume_model} が結論を与える．
+
 \begin{corollary}
 整数係数で $H_0(M)\simeq H_6(M)\simeq\Z$，
-$H_1(M)=H_5(M)=0$ である．さらに $H_2(M)=0$ ならば
-$H_4(M)=0$ で $H_3(M)$ に捩れはない．このときホモロジーが
-有限生成で Euler 数が零ならば $H_3(M)\simeq\Z^2$ である．
+$H_1(M)=H_2(M)=H_4(M)=H_5(M)=0$ である．
+$H_3(M)$ は有限生成自由アーベル群で，階数は $2-\chi(M)$ である．
+$M$ とその開集合の六次を超えるホモロジーは消える．
 \end{corollary}
 \begin{proof}
 連結性と第一 Hurewicz 定理から次数 $0,1$ が決まる．
@@ -774,14 +955,17 @@ $H_4(M)=0$ で $H_3(M)$ に捩れはない．このときホモロジーが
 \cite{six} の \code{ComplexThreefold.integralPoincareUCT} を適用する．
 次数 $k$ 未満のホモロジーが自由ならば
 $H_{6-k}(M)\simeq\operatorname{Hom}(H_k(M),\Z)$ である．
-これを順に用いると $k=0,1$ で最初の結論を得る．
-$H_2(M)=0$ の下では $k=2,3$ にも適用できる．
-整数への準同型群には捩れがない．最後は
-$\chi(M)=2-\operatorname{rank}H_3(M)$ と単因子論による．
+$k=0,1,2,3$ と順に用いると，最後の群には捩れがない．
+実滑らかなアトラスに \cite{morse} のコンパクト多様体に対する
+Morse 理論による有限生成定理を適用し，係数圏の比較同型を通じて
+$H_3(M)$ の有限生成性を得る．さらに \cite{dg} によれば
+コンパクト集合 $K\subset M$ に対し $H_i(M,M\setminus K)=0$ が
+$i>6$ で成り立つ．$K=M$ の場合と，$K$ が開集合の補集合である
+場合の対の完全列を合わせて消滅を得る．階数は交代和から従う．
 \end{proof}
-この系は \code{ModelPoincare} にある．
-第二ホモロジーの消滅と Euler 数については，格子の計算を
-実際の特異ホモロジーに結びつける証明が残る．
+この系は \code{ModelPoincare}，\code{ModelHtwo}，\code{ModelFinite}，
+\code{DimensionBound} で検証した．Euler 数を零とする計算と，
+標準積との微分同相の構成が残る．
 
 \begin{thebibliography}{9}
 \bibitem{volume} 『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』，
@@ -794,6 +978,10 @@ ForMathlib, AtlasTransport, RestrictScalars, AnalyticSquareRoot, Cayley,
 SphereSixComplex, ModularJ, ModularForms, Hurewicz, ComplexThreefoldHomology.
 \bibitem{tau} \href{https://github.com/TauCetiProject/TauCeti/blob/6175f404ffd431300a382afacd94be0098a45e25/TauCeti/AlgebraicTopology/UniversalCover/Covering.lean}{TauCeti, UniversalCover.Covering},
 \code{isCoveringMap}, \code{simplyConnectedSpace}.
+\bibitem{morse} \href{https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem/DegreeCollapseCompactHomologyFinite.lean}{deancureton/lean-proofs},
+\code{DegreeCollapseCompactHomologyFinite}.
+\bibitem{dg} \href{https://github.com/deancureton/differential-geometry/blob/67e3631e3b8f532a31ac2375b2d50a4369044eec/DifferentialGeometry/External/CanonicalTopology/Topology/Homology/ManifoldCompactHomology.lean}{deancureton/differential-geometry},
+\code{ManifoldCompactHomology}, \code{RelativeEmpty}.
 \bibitem{st} M.~Schütt and J.~Top,
 \href{https://arxiv.org/abs/math/0510063}{Arithmetic of the $[19,1,1,1,1,1]$ fibration},
 Proposition 1.1.

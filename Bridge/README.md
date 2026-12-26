@@ -1,6 +1,6 @@
 # 正則体積形式の標準積への移送
 
-2026-12-26 / v0.7
+2026-12-26 / v0.8
 
 [研究方針](../research/PLAN.md)・[目標命題](../S3xS3/Statement.lean)・[移送](Transport.lean)
 
@@ -16,7 +16,9 @@
 
 [MarkedCover](MarkedCover.lean) 以下では、正規化モジュラー関数の一意化と mathlib の Ramanujan の微分公式から六値を避ける有理型座標を作る。[Frames](Frames.lean) の `Marking.parameter` は六つの周回に対応する尖点の局所表示を与える。[FourierRoot](FourierRoot.lean) で正則平方根の符号を定め、[CuspLimits](CuspLimits.lean) で `Cusp` の入力を構成した。[Nontrivial](Nontrivial.lean) の `exists_marked_family` は非自明性を証明して、標識付き上半平面上の族を与える。
 
-被覆の延長は [ModelLifts](ModelLifts.lean) で TauCeti の普遍被覆を利用する。[ModelPoincare](ModelPoincare.lean) で上流の第一 Hurewicz 定理と整数 Poincaré 双対性を適用し、次数 0, 1, 5, 6 の整数ホモロジーを決定した。次数 2, 3, 4 の計算は未完。
+被覆の延長は [ModelLifts](ModelLifts.lean) で TauCeti の普遍被覆を利用する。[ModelPoincare](ModelPoincare.lean) で上流の第一 Hurewicz 定理と整数 Poincaré 双対性を適用し、次数 0, 1, 5, 6 の整数ホモロジーを決定した。[ModelHtwo](ModelHtwo.lean) は通常部分での原始コチェインを八円板に合わせ、小さい三角形への延長から整数の次数 2, 4 の消滅と次数 3 の捩れなしを導く。
+
+[ModelFinite](ModelFinite.lean) は [lean-proofs のコンパクト Morse 理論](https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HopfProblem/DegreeCollapseCompactHomologyFinite.lean) から有限生成性を得る。[DimensionBound](DimensionBound.lean) では [differential-geometry のコンパクト台の計算](https://github.com/deancureton/differential-geometry/blob/67e3631e3b8f532a31ac2375b2d50a4369044eec/DifferentialGeometry/External/CanonicalTopology/Topology/Homology/ManifoldCompactHomology.lean) をモデルとその各開集合に適用した。次数 3 は有限生成自由で、階数を 2 とするための残る入力は Euler 数零。
 
 ## 検証手順
 
@@ -24,10 +26,10 @@
 
 ```sh
 bash scripts/cloud.sh setup  # 初回
-bash scripts/cloud.sh bridge build ModelPoincare
-bash scripts/cloud.sh bridge env leanchecker -v ModelPoincare
+bash scripts/cloud.sh bridge build DimensionBound
+bash scripts/cloud.sh bridge env leanchecker -v ModelHtwo ModelFinite DimensionBound
 ```
 
-上流の manifest から依存版を固定し、相対依存 VanKampen のパスを新しい作業場所に合わせた。直下で共有する 9 依存のリビジョン一致を検査済み。固定版のローカル取得物を Lake の `--packages` で指定してビルドを確認した。両定理の `#print axioms` は `propext`、`Classical.choice`、`Quot.sound` のみ。外部ネットワークからの新規一括取得は未検証。
+上流の manifest から依存版を固定し、相対依存 VanKampen のパスを新しい作業場所に合わせた。直下で共有する 9 依存のリビジョン一致を検査済み。固定版のローカル取得物を Lake の `--packages` で指定してビルドを確認した。上記の主要定理の `#print axioms` は `propext`、`Classical.choice`、`Quot.sound` のみ。外部ネットワークからの新規一括取得は未検証。
 
 [Primitives](Primitives.lean) では上流の `ForMathlib.Analysis.Complex.UpperHalfPlane.Cayley` と `ForMathlib.Analysis.Complex.AnalyticSquareRoot` を使用する。mathlib の円板の原始関数定理を上半平面へ移し、指定した座標から正則平方根・二段の原始関数を得る。仮定と残る問題は[ノート](../research/NOTES.md)に記す。
