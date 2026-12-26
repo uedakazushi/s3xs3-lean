@@ -32,7 +32,7 @@
 \title{六つの放物変換と正則体積形式\\
 \large 三次元球面の積に対する Lean 形式化の部分結果}
 \author{}
-\date{2026年12月26日\quad v0.4\quad 研究草稿}
+\date{2026年12月26日\quad v0.5\quad 研究草稿}
 \begin{document}
 \maketitle
 
@@ -44,6 +44,7 @@
 Schütt--Top の多項式を二変数の不分岐被覆に拡張して，
 上半平面での原始関数と六端の標識を得る．これらを Lean で証明した．
 尖点での展開と最大値原理から周期の非自明性が従う．
+これを用いて六点を除いた底上のトーラス族と正則体積形式を構成する．
 特異ファイバーの充填と微分同相型の判定は未完成である．
 \end{abstract}
 
@@ -396,8 +397,83 @@ $P=0$，従って $L=0$ となる．しかし $L'=-(Y+b_0)$，$Y'=f\ne0$ であ�
 \code{Constants.common}，六周回の閉性は \code{Six.fixed}，
 最大値原理の適用は \code{Invariant.zero} と \code{Six.nontrivial}，
 族の存在は \code{exists_marked_family} である．
-この族の底は上半平面である．底の商への降下，特異ファイバー上での延長，
-整数位相との比較および標準積への実微分同相が残る．
+
+\section{正則部分の商と尖点の局所基底}
+\begin{theorem}
+$D$ を上の分母の多項式とする．六点を除いた底
+$\{x\in\C\mid D(x)\ne0\}$ 上に，固有なトーラス族と，
+その全空間上の零点をもたない正則三形式が存在する．
+モノドロミーに用いる六生成元は標識に関して $B_i$ で作用する．
+\end{theorem}
+\begin{proof}
+まず $x$ はこの底への全射である．指定した底の値での $J$ の値を
+正規化モジュラー関数で実現し，二変数被覆でスケールを選ぶ．
+得られたシートへは群作用の推移性により移れる．
+固定点をもつ $\gamma\in\Gamma$ の分母を $j_\gamma$ とすると，固定点では
+スケールから $j_\gamma^2=1$，重さ三の式から $j_\gamma^3=1$ となる．
+従って分母は1であり，上半平面の点が非実であることを使うと
+$\gamma=1$ である．モジュラー群の作用は固有なので $\HH/\Gamma$ は
+Hausdorff である．$J$ の正則値の上ではモジュラー関数の軌道判定と
+シートの安定化群の計算から $x$ の各ファイバーは一軌道である．
+例外値上でも，異なる二軌道を分離する開集合を取れば，その逆像の
+$x$ による像は開いており，共通部分が正則値の逆像と交わって矛盾する．
+これで $x$ は $\Gamma$ による商被覆となる．
+
+規格化後の原始関数を列 $F$ にまとめると，補題\ref{step}より
+\[
+ F(\gamma t)-\gamma F(t)=A C_\gamma^1+B C_\gamma^2,\qquad
+ C_\gamma^a\in\Z^2,\quad C_{A_i}^a=n_i k_i^a v_i.
+\]
+実際，この表示をもつ変換は積と逆元で閉じている．$-A/B=\tau$ が非実なので
+表示は一意で，$C_{\gamma\delta}^a=C_\gamma^a+\gamma C_\delta^a$ となる．
+$L_t(u)=u_1-tu_2$ と書けば $L_{\gamma t}(\gamma u)=L_t(u)/j_\gamma(t)$
+だから
+\[
+ (z,w)\longmapsto (z,w/j_\gamma(t)+L_{\gamma t}(C_\gamma^1)z)
+\]
+は群作用を定める．$\sigma=-L_t(F)/B$ の変換則を代入すると，
+格子上で $(u,m,n)$ は $(\gamma u+mC_\gamma^1+nC_\gamma^2,m,n)$ に移る．
+特に六生成元に対しては $B_i$ を得る．
+
+底への射影が同変なので，標識付きの族上での作用も自由かつ固有である．
+商は Hausdorff かつ第二可算である．商の閉集合を標識付きの族に戻すと，
+標識付き射影の固有性よりその像は閉である．底の商位相からもとの
+射影も閉写像であり，ファイバーは任意の一つの標識の上のコンパクトな
+トーラスの像だから射影は固有となる．
+
+上半平面と $\C^2$ の積から商への写像は局所同相である．
+同じ点を表す二つの座標は，群作用と移った先の格子による平行移動で
+結ばれる．これらは近傍全体で商への写像を保ち，先の三角形の計算により
+$f(t)\dd t\wedge\dd z\wedge\dd w$ も保つ．従って局所逆をチャートに選ぶと，
+すべての座標変換は正則で，係数の変換則も満たす．
+\end{proof}
+底の被覆は \code{Marking.covering}，格子の同定は \code{Six.transport}，
+固有性は \code{Six.proper}，アトラスと三形式は
+\code{Six.regular_volume_atlas} である．
+
+\begin{proposition}
+尖点の枠 $G=\left(\begin{smallmatrix}p&r\\q&s\end{smallmatrix}\right)$ で，
+ファイバー座標を $(z,W)=(z,J_G w-k_i^1tz)$ とする．
+十分高い半平面で，格子は
+\[
+ (0,1),\quad(0,-t),\quad(1,0),\quad(\tau,V_i(Q))
+\]
+で生成され，三形式は $u_i(Q)\dd Q\wedge\dd z\wedge\dd W$ と書ける．
+ここで $V_i,u_i$ は零で正則であり，$u_i(0)\ne0$ である．
+\end{proposition}
+\begin{proof}
+前節の $J_G L(Gt)$ の展開を $-B$ で割ると
+$J_G\sigma(Gt)=(\tau k_i^1-k_i^2)t+V_i(Q)$ を得る．従って
+元の格子係数 $(x,y,m,n)$ の新基底での表示は
+$(sx-ry,-qx+py+k_i^1m+k_i^2n,m,n)$ である．
+この基底変換は整数上可逆で，周回は第二成分の $n_i$ 倍を
+第一成分に加える．また生成元の作用と $t\mapsto t+n_i$ を同時に
+適用すると $W$ は変わらない．体積係数は
+$f(Gt)J_G^{-3}=Qv(Q)$ なので，$u_i=n_i v/\kappa$ を取ればよい．
+\end{proof}
+この計算は \code{Six.gauge_lattice}，\code{gauge_period}，
+\code{Six.at_cusp} である．特異ファイバー上での延長，
+平滑点での貼り替え，整数位相との比較および標準積への実微分同相が残る．
 
 \begin{thebibliography}{9}
 \bibitem{volume} 『$S^3\times S^3$ 上の正則体積形式と極大楕円 K3 曲面』，

@@ -1,6 +1,6 @@
 # 正則体積形式の形式化　数学と実装の対応
 
-2026-12-26 / v0.4　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
+2026-12-26 / v0.5　[研究方針](PLAN.md)・[文献判定](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/research/NOTES.md#標準束自明な一個の積についての文献判定)・[別稿](https://github.com/uedakazushi/reids-fantasy/blob/8c8b1285f1046e4146375f15c01bd2580d4c96d4/papers/volume-sphere.tex)・[整数計算](../scripts/volume_decagon.py)
 
 ## 目標を固定する
 
@@ -88,7 +88,11 @@ $(z,w)\mapsto(z,(ct+d)^{-1}w+L_{Mt}(C_i^1)z)$
 
 [Period](../S3xS3/Decagon/Period.lean) の `period_of_fixed` は各端の係数を幅で割って記録する。上の二つの周回式が定める六変換の合成に固定点があり、平行移動で全係数を消せないと仮定すると、規格化したパラメータの一意性と $\tau^2+\tau+5=0$ および非実性を与える。[Torus](../S3xS3/Decagon/Torus.lean) では格子全体の対応と商の同相、四つの円の積による標識とその変換を証明した。[Family](../S3xS3/Decagon/Family.lean) は連続な周期の下で、標識付きの底上の変動する格子による商を直積と同定する。これだけでは複素多様体の大域的な商は得られない。
 
-[Continuation](../Bridge/Continuation.lean) の `Cusp` は $g$ の一次分数変換の式、上半平面への写像、分母の非消滅、重さ三の等式、ある点列とその像での三原始関数の共通極限および極限が決める係数を記録する。コードの係数は本文の $k_i/n_i$ である。`fixed_from_six` はこの局所条件と微分方程式から六変換の閉性を証明する。`family_from_six` はさらに非自明性を仮定して標識付き上半平面での族と固有性を与える。[CuspMaximum](../Bridge/CuspMaximum.lean) の `Invariant.zero` と [Nontrivial](../Bridge/Nontrivial.lean) の `Six.nontrivial` でこの仮定も解消し、`exists_marked_family` を得た。コンパクト化の構成には依存せず、切り詰めた基本領域と上半平面の最大値原理を用いる。尖点の計算と証明は原稿の最終節を参照。
+[Continuation](../Bridge/Continuation.lean) の `Cusp` は $g$ の一次分数変換の式、上半平面への写像、分母の非消滅、重さ三の等式、ある点列とその像での三原始関数の共通極限および極限が決める係数を記録する。コードの係数は本文の $k_i/n_i$ である。`fixed_from_six` はこの局所条件と微分方程式から六変換の閉性を証明する。`family_from_six` はさらに非自明性を仮定して標識付き上半平面での族と固有性を与える。[CuspMaximum](../Bridge/CuspMaximum.lean) の `Invariant.zero` と [Nontrivial](../Bridge/Nontrivial.lean) の `Six.nontrivial` でこの仮定も解消し、`exists_marked_family` を得た。コンパクト化の構成には依存せず、切り詰めた基本領域と上半平面の最大値原理を用いる。尖点の計算と証明は原稿の「尖点の展開と周期の非自明性」を参照。
+
+[Normalized](../Bridge/Normalized.lean) と [Periods](../Bridge/Periods.lean) は規格化した二原始関数の差から任意の群要素に対する二つの整数列を一意に復元し、六生成元での作用を既存の行列 $B_i$ と同定する。[BaseCover](../Bridge/BaseCover.lean) の `Marking.covering` は楕円点を含めた底の被覆を与える。[Regular](../Bridge/Regular.lean) の `Six.Regular` はこの群での商で、Hausdorff、第二可算、底への射影が固有である。[RegularAtlas](../Bridge/RegularAtlas.lean) は [Presentation](../S3xS3/Presentation.lean) を適用して正則三形式まで構成した。局所同相写像からのアトラスの生成と係数の検査が分離され、充填にも同じ仕組みを適用できる。
+
+[CuspGauge](../Bridge/CuspGauge.lean) の `localBasis` は格子を各端で整係数の Jordan 形に直す。幅19では恒等行列。正則な枠で格子の二つの周期は $(1,0),(\tau,v(q))$ となり、$v$ は零で正則である。残る二周期は $(0,1),(0,-t)$ で、$q=\exp(2\pi i t/n_i)$。
 
 [Jacobian](../S3xS3/Decagon/Jacobian.lean) の `regular_volume` は三角型の正則座標変換の芽について三形式の変換則を証明した。`node_volume` は順序 $(q,z,x)$ で $dq\wedge dz\wedge dx/x=dx\wedge dy\wedge dz$ を $x\ne0$ で保証する。この式により中心にも使える係数候補が得られる。
 
@@ -128,7 +132,7 @@ $$
 問題文を変更する時は滑らかな両立性と正則三形式の意味を独立に照合する。未証明の入力は明示的な仮定として保持する。
 
 1. 直下と Bridge を独立に再ビルドし、[検証手順](../README.md) の主要な宣言を調べる。一般の分類や束のライブラリを新設せず、個々の上流の仮定を照合する。
-2. 三つの難所を小さく試す。底の種数零から座標を得ること、幅19で二つの積トーラスの差を表すこと、標準 $S^6$ に標準逆手術を施すこと。この段階で依存版の衝突や不足する補題を確定する。
+2. 三つの難所を小さく試す。尖点の枠を実際の充填に接続すること、幅19で二つの積トーラスの差を表すこと、標準 $S^6$ に標準逆手術を施すこと。この段階で依存版の衝突や不足する補題を確定する。
 3. 底の標識には [Schütt–Top 命題1.1](https://arxiv.org/pdf/math/0510063) の多項式と上流のモジュラー関数を採用し、上記の同時共役まで確認した。[Fukae 表 No.112](https://arxiv.org/pdf/math/0205062) との幅の照合には依存しない。
 4. 十角形から正則体積形式をもつコンパクト三次元多様体まで、標識から整数位相まで、微分同相の認識までの三部分を独立にビルドする。途中で未解決の入力を構造体のフィールドや定理の仮定として公開する。仮定を全て構成できた時だけ存在定理とする。
 5. 固定した `lean-toolchain` と `lake-manifest.json` で `lake exe cache get`、`lake build`、最終定理の `#print axioms` を確認する。[上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) に従い、証明の依存全体を監査する。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。`sorryAx`、独自公理、`native_decide`、解答側から未証明の問題文への依存を除き、固定した問題文と最終定理の型も別に照合する。Lean の実行結果と、使用した参考実装の著者による検証報告は分けて記す。
