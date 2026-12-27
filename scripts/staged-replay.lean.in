@@ -1,15 +1,17 @@
 import Lean.Replay
 
-/- Supplementary kernel replay of Final, after leanchecker --fresh on
-   CliffordBoundarySpinorFiber. Preserve the module boundary of the single
-   theorem in CliffordBoundarySpinorLift. All proof terms come from the
-   original private module data. No declaration is rewritten. -/
+/- Supplementary kernel replay after leanchecker --fresh on the first
+   module's imports. Two modules are checked at their original import
+   visibility. All intervening and subsequent declarations are replayed
+   in the private environment. The proof terms come from the unmodified
+   private .olean data, as in LeanChecker.lean. -/
 
 open Lean
 
 private def parent := `Wikipedia.HomotopyGroupsOfSpheres.CliffordBoundarySpinorFiber
-private def boundary := `Wikipedia.HomotopyGroupsOfSpheres.CliffordBoundarySpinorLift
-private def pivot := `Wikipedia.HomotopyGroupsOfSpheres.CliffordBoundaryBott.exists_connecting_sphere
+private def spinor := `Wikipedia.HomotopyGroupsOfSpheres.CliffordBoundarySpinorLift
+private def commutator := `Wikipedia.NoExoticSixSphere.QuaternionCommutatorNativePrimitivity
+private def root := `S3xS3.exists_k_trivial
 
 private def report (msg : String) : IO Unit := do
   let out ← IO.getStdout
@@ -53,39 +55,82 @@ private def matchesImport (visible original : ConstantInfo) : Bool :=
     | .thmInfo t, .thmInfo u => t.all == u.all
     | _, _ => false)
 
-private def checkBoundary (before base : Environment) : IO Unit := do
-  let some data := base.header.moduleData.back? | throw <| IO.userError "Empty base"
-  unless base.header.moduleNames.back? == some boundary && data.isModule &&
-      data.imports.map (·.module) == #[`Init, `Init, parent] &&
-      data.constNames == #[pivot] && data.constants.size == 1 do
-    throw <| IO.userError "Unexpected module boundary"
-  let (newDecls, others) ← additions before base
-  unless others.isEmpty do throw <| IO.userError "Unexpected duplicate in boundary"
-  let proof := data.constants[0]!
-  unless proof.isTheorem && proof.name == pivot && newDecls.size == 1 &&
-      newDecls[pivot]? == some proof do
-    throw <| IO.userError "Missing private proof"
-  let deps ← importModules data.imports {} (level := .exported)
-  if deps.contains pivot then throw <| IO.userError "Theorem already in scope"
-  -- Match every public signature against the corresponding private declaration.
+private def readImports (m : Name) : IO (Array Import) := do
+  let parts ← readModuleDataParts #[← findOLean m]
+  let some (data, _) := parts[0]? | throw <| IO.userError s!"Missing {m}"
+  unless data.isModule do throw <| IO.userError s!"Expected a module at {m}"
+  return data.imports
+
+private def replayAndCompare (env : Environment) (cs : Std.HashMap Name ConstantInfo) :
+    IO Kernel.Environment := do
+  let checked ← env.toKernelEnv.replay cs
+  let mut count := 0
+  for (n, c) in cs do
+    if !c.isUnsafe && !c.isPartial then
+      unless checked.find? n == some c do throw <| IO.userError s!"Replay mismatch at {n}"
+      count := count + 1
+  report s!"Number of declarations replayed and compared: {count}."
+  return checked
+
+private def checkBoundary (m : Name) : IO Unit := do
+  let imports ← readImports m
+  if m == spinor && imports.map (·.module) != #[`Init, `Init, parent] then
+    throw <| IO.userError "Unexpected first imports"
+  -- Share the imported files between the two views to limit mmap usage.
+  let (_, s) ← (importModulesCore imports .exported).run
+  let deps ← finalizeImport s imports {} 0 false false .exported
+  let (_, s) ← (importModulesCore imports).run s
+  let before ← finalizeImport s imports {} 0 false false
+  let target : Array Import := #[{module := m}]
+  let (_, s) ← (importModulesCore target).run s
+  let after ← finalizeImport s target {} 0 false false
+  let some data := after.header.moduleData.back? | throw <| IO.userError "Empty module"
+  let (cs, others) ← additions before after
+  unless after.header.moduleNames.back? == some m && others.isEmpty &&
+      cs.size == data.constants.size && !cs.isEmpty do
+    throw <| IO.userError s!"Unexpected boundary {m}"
+  report s!"{m}: {before.constants.map₁.size} + {cs.size} = {after.constants.map₁.size} constants."
+  for c in data.constants do
+    unless cs[c.name]? == some c && !deps.contains c.name && !c.isUnsafe && !c.isPartial do
+      throw <| IO.userError s!"Missing or unexpected declaration {c.name}"
   for (n, c) in deps.constants.map₁ do
     let some d := before.constants.map₁[n]? | throw <| IO.userError s!"Missing {n}"
-    unless matchesImport c d do
-      throw <| IO.userError s!"Interface mismatch at {n}"
+    unless matchesImport c d do throw <| IO.userError s!"Interface mismatch at {n}"
     if let .thmInfo t := c then
       if c != d then checkProof before t
-  report s!"Matched {deps.constants.map₁.size} public declarations."
-  let checked ← deps.toKernelEnv.replay newDecls
-  unless checked.find? pivot == some proof do throw <| IO.userError "Proof mismatch"
-  report s!"Checked {pivot} with the original imports."
+  report s!"Matched {deps.constants.map₁.size} public declarations for {m}."
+  discard <| replayAndCompare deps cs
+
+private def checkBlock (start : Name) (stop : Option Name) : IO Unit := do
+  let imports : Array Import := #[{module := start}]
+  let (_, s) ← (importModulesCore imports).run
+  let base ← finalizeImport s imports {} 0 false false
+  let goal ← match stop with
+    | some m => readImports m
+    | none => pure #[{module := `Final}]
+  let (_, s) ← (importModulesCore goal).run s
+  let full ← finalizeImport s goal {} 0 false false
+  unless base.header.moduleNames.back? == some start && !base.contains root do
+    throw <| IO.userError "Unexpected block start"
+  if let some m := stop then
+    if full.header.moduleNames.contains m then throw <| IO.userError s!"Unexpected import of {m}"
+  let (rest, others) ← additions base full
+  report s!"{full.header.moduleData.size} modules: {base.constants.map₁.size} + {rest.size} = {full.constants.map₁.size} constants."
+  let checked ← replayAndCompare base rest
+  let env := Environment.ofKernelEnv checked
+  for t in others do checkProof env t
+  report s!"Alternative proofs checked: {others.size}."
+  if stop.isNone then
+    let some (.thmInfo thm) := checked.find? root | throw <| IO.userError "Missing final proof"
+    unless rest.contains root && thm.levelParams.isEmpty && thm.type == mkConst `S3xS3.Target do
+      throw <| IO.userError "Unexpected theorem type"
+    report s!"Checked {root} : S3xS3.Target."
 
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
-  let parents : Array Import := #[{module := parent}]
-  let (_, prior) ← (importModulesCore parents).run
-  let imports : Array Import := #[{module := boundary}]
-  let (_, state) ← (importModulesCore imports).run prior
-  let base ← finalizeImport state imports {} 0 false false
   match args with
-  | ["boundary"] => checkBoundary (← finalizeImport prior parents {} 0 false false) base
-  | _ => throw <| IO.userError "Expected boundary"
+  | ["spinor"] => checkBoundary spinor
+  | ["between"] => checkBlock spinor (some commutator)
+  | ["commutator"] => checkBoundary commutator
+  | ["final"] => checkBlock commutator none
+  | _ => throw <| IO.userError "Expected spinor, between, commutator, or final"

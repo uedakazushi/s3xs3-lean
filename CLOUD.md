@@ -46,6 +46,7 @@ Lean と両方の manifest の固定リビジョンを共有し、Lake のパス
 | 独立照合だけを再実行 | `bash scripts/cloud.sh bridge env lean --stdin < scripts/independent.lean.in` |
 | 同値証明とその依存を空の環境から検査 | `bash scripts/cloud.sh core env leanchecker --fresh -v S3xS3.Comparison` |
 | 問題文と証明を別々に書き出して照合する追加検査 | `bash scripts/check-export.sh` |
+| `Final` とその依存先の[標準カーネルでの分割検査](scripts/check-staged.sh) | `bash scripts/check-staged.sh` |
 
 既定は LEAN_NUM_THREADS=1。メモリに余裕があるときだけ並列度を上げる。全検査と他の Lean プロセスを並走させない。上流の全解答を一括でビルドしない。check の公理表示は目視で確認する。新しいモジュールは集約 import または Bridge の対象と replay リストに加える。
 
@@ -71,12 +72,18 @@ Lean と両方の manifest の固定リビジョンを共有し、Lake のパス
 
 ## 標準カーネルでの分割検査
 
-一括検査で計算が重くなる箇所に、上流の `CliffordBoundaryBott.exists_connecting_sphere` がある。この定理だけを含む `CliffordBoundarySpinorLift` は、`CliffordBoundarySpinorFiber` を通常の `public import` で読む。同じ証明項を検査しても、非公開の定義の本体も読み込んだ環境と元の公開範囲とでは計算量に大きな差がある。
+`finish` の後に `bash scripts/check-staged.sh` を実行できる。対象は `Final` とその import 先全体であり、上で書き出したファイルは使わない。標準の [Lean.Replay](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Replay.lean) を各区間に使う。
 
-`finish` の後の追加検査を [check-staged.sh](scripts/check-staged.sh) にまとめた。固定版の [Lean.Replay](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Replay.lean) と [Lean のモジュール機構](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/AddDecl.lean) を使う。
+一括検査では上流の `CliffordBoundaryBott.exists_connecting_sphere` と `QuaternionCommutatorNativeSphere.degreeMap_pointed_surjective` に多くの時間とメモリを要した。元の公開範囲で同じ証明項を渡すと、各ファイルの全宣言の検査と照合は読み込み後に数秒で終わった。このため、次の二つのモジュールで区切る。
 
-1. `leanchecker --fresh` で `CliffordBoundarySpinorFiber` の非公開の宣言と依存先を含めて空の環境から再検査する。
-2. [staged-replay.lean.in](scripts/staged-replay.lean.in) は、元の公開範囲で読んだ380,444宣言を前項の環境と照合する。Lean が本体を非公開にした場合は、名前・型・宇宙パラメータと安全性の対応を調べる。同名同型の自動生成定理の証明項が異なる場合には両方を検査する。上記の定理だけが新たに加わることを確認し、非公開のファイルにある証明項をそのまま元の公開範囲で `Kernel.Environment.replay` に渡す。検査後の宣言と元の宣言を証明項ごと比較する。
+- [CliffordBoundarySpinorLift](https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/HomotopyGroupsOfSpheres/CliffordBoundarySpinorLift.lean) は1宣言を追加する。親の `CliffordBoundarySpinorFiber` とその依存先は最初に `leanchecker --fresh` で空の環境から再検査する。
+- [QuaternionCommutatorNativePrimitivity](https://github.com/deancureton/lean-proofs/blob/613af5fc94f43562c18d4e9ae8936beebaaf1b29/Wikipedia/NoExoticSixSphere/QuaternionCommutatorNativePrimitivity.lean) は8宣言を追加する。親の環境に至るまでの追加分も先に再検査する。
+
+[staged-replay.lean.in](scripts/staged-replay.lean.in) は二つのモジュールで、元の import 範囲で読んだ宣言（順に380,444件と435,962件）を非公開の本体を含む環境と照合する。Lean が[本体を非公開にした場合](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/AddDecl.lean)は名前・型・宇宙パラメータと安全性の対応を調べる。当該モジュールの宣言は非公開部分にある元の証明項のまま `Kernel.Environment.replay` に渡す。追加した定理や定義を検査後の環境と本体ごと照合する。
+
+二つの間と二つ目から `Final` までの区間は非公開部分を含む環境同士の差分を取り、同じ `replay` で検査する。同名同型の自動生成定理の証明項が異なる場合は別の証明項も `Kernel.check` と `Kernel.isDefEq` で検査する。最後に定理の型を確認する。
+
+`leanchecker` と同じく、`replay` は `unsafe` と `partial` を対象外とし、構成子と再帰子はカーネルが生成するものと比較する。
 
 ## Linux のメモリマッピング上限
 

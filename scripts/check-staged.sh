@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Replay through the Clifford boundary theorem after finish.
+# Supplementary replay of the entire private import graph after finish.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export LEAN_ABORT_ON_PANIC=1
@@ -10,4 +10,6 @@ prefix=()
 if [[ -r /proc/sys/vm/max_map_count ]] && (( $(< /proc/sys/vm/max_map_count) < 80000 )); then
   prefix=(python3 ../scripts/lean_oleans.py)
 fi
-bridge_env "${prefix[@]}" lean --run ../scripts/staged-replay.lean.in boundary
+for part in spinor between commutator final; do
+  bridge_env "${prefix[@]}" lean --run ../scripts/staged-replay.lean.in "$part"
+done
