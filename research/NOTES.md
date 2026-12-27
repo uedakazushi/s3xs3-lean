@@ -155,3 +155,5 @@ $$
 [Independent](../S3xS3/Independent.lean) は mathlib のみから目標を定式化する。[Comparison](../S3xS3/Comparison.lean) で固定した問題文と照合した。複素モデルは境界をもたないので、拡張チャートと通常のチャートの像は一致する。この像の開性と `contDiffOn_omega_iff_analyticOn` により、像上での $C^\omega$ 条件は各点の近傍での解析性と同値になる。標準積上の恒等写像の両方向の滑らかさを各々要求する。逆写像の恒等性は元の微分同相の点ごとの等式と右逆性から従う。
 
 [検証手順](../CLOUD.md) の `bash scripts/cloud.sh finish` は本体と Bridge のビルドおよび再検査、[問題文](../S3xS3/Statement.lean) の SHA-256 と [Lean による型・公理の検査](../scripts/finish.lean.in) を行う。`python3 -B scripts/audit-final.py` は [独立命題への適用](../scripts/independent.lean.in) と [上流の検証方法](https://github.com/deancureton/sphere-six-complex/blob/b783b990d46c5f5ce02a4ecbbb2c02408b452cde/docs/Verification.md) による依存の監査を行う。許すのは `propext`、`Classical.choice`、`Quot.sound` のみ。上流の問題文 `Challenge` と全解答 `Solution` のどちらも import していないことを環境上で調べる。定義集 `ChallengeDefs` はホモロジー等のために使用する。
+
+[書き出した宣言の照合](../CLOUD.md#書き出した証明による追加の照合) は、固定命題を別にコンパイルし、定義の本体を含む比較と別実装のカーネルによる検査を行う。標準カーネルで非公開の定義の本体をすべて同時に読み込むと、上流の二つの証明で検査時間とメモリ使用量が大きく増えた。[分割検査](../CLOUD.md#標準カーネルでの分割検査) はそれらのモジュールで元の import の公開範囲を保つ。公開された型は非公開の宣言と照合し、証明は元の項で検査する。

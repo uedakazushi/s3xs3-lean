@@ -70,7 +70,9 @@ python3 -B scripts/audit-final.py
 
 [独立照合](scripts/independent.lean.in) では上の同値を適用して独立命題を証明した。[監査](scripts/audit-final.py) は両証明から到達する 166,021 宣言をたどり、同じ三公理だけを確認した。読み込まれた13,853モジュールに上流の問題文 `Challenge` と全解答 `Solution` は含まれない。同値証明は `leanchecker --fresh -v S3xS3.Comparison` で mathlib の依存を含め空の環境からも再検査した。
 
-[証明データの追加照合](scripts/check-export.sh) では固定した `Statement.lean` を別にコンパイルした。`Lake.Check.compareAt` により、`S3xS3.Target` の定義の本体を含む問題文側の35,760宣言が証明側とすべて一致した。証明側の書き出しは167,415宣言。別実装のカーネル `lean4lean` で空の環境からの検査にも成功した。対象の数え方と、別途試した `leanchecker --from-export` のメモリ制限は [追加検査の手順](CLOUD.md#書き出した証明による追加の照合) を参照。
+[証明データの追加照合](scripts/check-export.sh) では固定した `Statement.lean` を別にコンパイルした。`Lake.Check.compareAt` により、`S3xS3.Target` の定義の本体を含む問題文側の35,760宣言が証明側とすべて一致した。証明側の書き出しは167,415宣言。別実装のカーネル `lean4lean` で空の環境からの検査にも成功した。対象の数え方と一括検査のメモリ制限は [追加検査の手順](CLOUD.md#書き出した証明による追加の照合) を参照。
+
+[標準カーネルでの分割検査](CLOUD.md#標準カーネルでの分割検査) で `Final` を含む13,851モジュールを再検査した。上流の二つのモジュールは元の公開範囲で検査し、どの区間でも非公開の証明項を含む元の宣言を用いた。
 
 今回は固定コミットのソースと mathlib のキャッシュを再利用し、Lake の `--packages` でローカルパスを指定した。Linux のマッピング数上限への対処は [CLOUD.md](CLOUD.md#linux-のメモリマッピング上限) を参照。Python 3 と SymPy による整数計算の検算は `python3 scripts/volume_decagon.py`。Lean の証明はこの出力に依存しない。
 

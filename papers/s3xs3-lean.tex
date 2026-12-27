@@ -1407,6 +1407,10 @@ Lean \code{v4.35.0-rc3} と二つの Lake manifest で依存を固定した．
 証明データはツールチェーンに付属の別実装 \code{lean4lean} でも検査した．
 この二つの検査は \code{bash scripts/check-export.sh} にまとめた．
 
+最後に，\code{bash scripts/check-staged.sh} で標準カーネルによる
+分割検査を行った．とくに計算量の大きい二つの上流モジュールでは，
+元の公開範囲で依存先を読み込み，非公開部分に格納された証明項をそのまま検査した．
+
 \clearpage
 \begin{thebibliography}{99}
 \raggedright
