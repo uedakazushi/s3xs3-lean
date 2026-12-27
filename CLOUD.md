@@ -44,6 +44,7 @@ Lean と両方の manifest の固定リビジョンを共有し、Lake のパス
 | 全体の最終判定 | `bash scripts/cloud.sh finish` |
 | 独立照合と両証明の依存監査 | `python3 -B scripts/audit-final.py` |
 | 独立照合だけを再実行 | `bash scripts/cloud.sh bridge env lean --stdin < scripts/independent.lean.in` |
+| 同値証明とその依存を空の環境から検査 | `bash scripts/cloud.sh core env leanchecker --fresh -v S3xS3.Comparison` |
 | 問題文と証明を別々に書き出して照合する追加検査 | `bash scripts/check-export.sh` |
 
 既定は LEAN_NUM_THREADS=1。メモリに余裕があるときだけ並列度を上げる。全検査と他の Lean プロセスを並走させない。上流の全解答を一括でビルドしない。check の公理表示は目視で確認する。新しいモジュールは集約 import または Bridge の対象と replay リストに加える。
@@ -62,9 +63,11 @@ Lean と両方の manifest の固定リビジョンを共有し、Lake のパス
 
 1. [check-export.sh](scripts/check-export.sh) は SHA-256 を確認した `Statement.lean` を別ディレクトリで元のモジュール名のままコンパイルする。構成を読み込まないこの環境と `Final` の環境から、それぞれ `S3xS3.Target` と `S3xS3.exists_k_trivial` を依存先ごと `leanexport` で書き出す。両方に固定版 [Lake の検査対象](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/lake/Lake/CLI/Check.lean) のカーネル組み込み定数と許可公理を含める。
 2. [compare-export.lean.in](scripts/compare-export.lean.in) はどちらの開発も import せず、二つのファイルを読む。問題文が閉じた命題、最終宣言がその命題を型とする定理であることを確認する。`Lake.Check.compareAt` に問題文側の全宣言を固定した比較対象として渡す。差し替えを許す定理名と定義名の配列はともに空である。従って `Target` の定義の本体とその依存先も比較される。`Lake.Check.checkAxioms` で証明の依存公理も検査する。
-3. 同じ証明データを、ツールチェーンに付属する `leanchecker --from-export` と `lean4lean --import` に順に渡す。比較には Lake の関数を直接用いており、`lake comparator` のサンドボックスや全検証器の実行はこの手順に含まない。
+3. 同じ証明データを、固定版ツールチェーンに付属する [lean4lean](https://github.com/Kha/lean4lean/blob/lean4-bundle-4.35/Main.lean) の `--import` で空の環境から検査する。比較には Lake の関数を直接用いており、`lake comparator` のサンドボックスや全検証器の実行はこの手順に含まない。
 
-上流の検査器で数えるのは独立命題を含む二つの証明から到達する宣言である。書き出した宣言の数には組み込み定数や帰納型に付随する宣言も入る。書き出しの起点となる定理は `S3xS3.exists_k_trivial` 一つである。
+上流の検査器で数えるのは独立命題を含む二つの証明から到達する宣言である。書き出した宣言の数には組み込み定数や帰納型に付随する宣言も入る。書き出しの起点となる定理は `S3xS3.exists_k_trivial` 一つである。今回の書き出しは167,415宣言。`lean4lean` は定義30,687、定理131,267、不透明定数64、公理3、帰納型のブロック1,748、商の宣言1の合計163,770件を検査した。構成子と再帰子は帰納型の検査に含む。
+
+同じデータを `bash scripts/cloud.sh core env leanchecker --from-export .lake/check-export/proof.jsonl` に一括で渡す追加実験は、16 GiB の環境ではメモリ上限で停止した。`finish` で実行する各モジュールの `leanchecker` と上記の `lean4lean` はこの環境で成功した。
 
 ## Linux のメモリマッピング上限
 

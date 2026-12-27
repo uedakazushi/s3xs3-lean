@@ -1401,6 +1401,12 @@ Lean \code{v4.35.0-rc3} と二つの Lake manifest で依存を固定した．
 許容する公理は \code{propext}，\code{Classical.choice}，
 \code{Quot.sound} のみとする．
 
+さらに固定した問題文を別にコンパイルし，\code{leanexport} で問題文と
+証明をそれぞれ依存先ごと書き出した．\code{Lake.Check.compareAt} に
+問題文側の全宣言を固定して渡し，目標の定義の本体を含む一致を確認した．
+証明データはツールチェーンに付属の別実装 \code{lean4lean} でも検査した．
+この二つの検査は \code{bash scripts/check-export.sh} にまとめた．
+
 \clearpage
 \begin{thebibliography}{99}
 \raggedright

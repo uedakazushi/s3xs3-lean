@@ -41,5 +41,4 @@ bridge_env "${prefix[@]}" bash -euc '
 ' _ "$out" "${fixed[@]}"
 
 core_env lean --run scripts/compare-export.lean.in "$out/statement.jsonl" "$out/proof.jsonl"
-core_env leanchecker --from-export "$out/proof.jsonl"
 core_env lean4lean --import "$out/proof.jsonl"

@@ -68,9 +68,9 @@ python3 -B scripts/audit-final.py
 
 `finish` は本体23モジュールと Bridge の118モジュールをビルドし、計141モジュールを `leanchecker` で再検査した。[Audit](Audit.lean) と Bridge の `#print axioms` で確認した512宣言の依存公理はすべて許容範囲内だった。問題文の SHA-256 と [最終検査](scripts/finish.lean.in) の照合に合格し、定理の型は引数のない `S3xS3.Target`、依存公理は `propext`、`Classical.choice`、`Quot.sound` の三つだった。
 
-[独立照合](scripts/independent.lean.in) では上の同値を適用して独立命題を証明した。[監査](scripts/audit-final.py) は両証明から到達する 166,021 宣言をたどり、同じ三公理だけを確認した。読み込まれた13,853モジュールに上流の問題文 `Challenge` と全解答 `Solution` は含まれない。
+[独立照合](scripts/independent.lean.in) では上の同値を適用して独立命題を証明した。[監査](scripts/audit-final.py) は両証明から到達する 166,021 宣言をたどり、同じ三公理だけを確認した。読み込まれた13,853モジュールに上流の問題文 `Challenge` と全解答 `Solution` は含まれない。同値証明は `leanchecker --fresh -v S3xS3.Comparison` で mathlib の依存を含め空の環境からも再検査した。
 
-[証明データの追加照合](scripts/check-export.sh) では固定した `Statement.lean` を別にコンパイルした。`Lake.Check.compareAt` により、`S3xS3.Target` の定義の本体を含む問題文側の35,760宣言が証明側とすべて一致した。証明側の書き出しは167,415宣言。対象の数え方は [追加検査の手順](CLOUD.md#書き出した証明による追加の照合) を参照。
+[証明データの追加照合](scripts/check-export.sh) では固定した `Statement.lean` を別にコンパイルした。`Lake.Check.compareAt` により、`S3xS3.Target` の定義の本体を含む問題文側の35,760宣言が証明側とすべて一致した。証明側の書き出しは167,415宣言。別実装のカーネル `lean4lean` で空の環境からの検査にも成功した。対象の数え方と、別途試した `leanchecker --from-export` のメモリ制限は [追加検査の手順](CLOUD.md#書き出した証明による追加の照合) を参照。
 
 今回は固定コミットのソースと mathlib のキャッシュを再利用し、Lake の `--packages` でローカルパスを指定した。Linux のマッピング数上限への対処は [CLOUD.md](CLOUD.md#linux-のメモリマッピング上限) を参照。Python 3 と SymPy による整数計算の検算は `python3 scripts/volume_decagon.py`。Lean の証明はこの出力に依存しない。
 
