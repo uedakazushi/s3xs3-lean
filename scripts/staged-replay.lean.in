@@ -1,0 +1,91 @@
+import Lean.Replay
+
+/- Supplementary kernel replay of Final, after leanchecker --fresh on
+   CliffordBoundarySpinorFiber. Preserve the module boundary of the single
+   theorem in CliffordBoundarySpinorLift. All proof terms come from the
+   original private module data. No declaration is rewritten. -/
+
+open Lean
+
+private def parent := `Wikipedia.HomotopyGroupsOfSpheres.CliffordBoundarySpinorFiber
+private def boundary := `Wikipedia.HomotopyGroupsOfSpheres.CliffordBoundarySpinorLift
+private def pivot := `Wikipedia.HomotopyGroupsOfSpheres.CliffordBoundaryBott.exists_connecting_sphere
+
+private def report (msg : String) : IO Unit := do
+  let out ← IO.getStdout
+  out.putStrLn msg
+  out.flush
+
+-- The same equations may be generated in several modules. Even when
+-- the earlier proof remains available, type-check the other proof too.
+private def checkProof (env : Environment) (t : TheoremVal) : IO Unit := do
+  let .ok ty := Kernel.check env {} t.value
+    | throw <| IO.userError s!"Invalid alternative proof of {t.name}"
+  unless Kernel.isDefEqGuarded env {} ty t.type do
+    throw <| IO.userError s!"Incorrect type for alternative proof of {t.name}"
+
+private def additions (base full : Environment) :
+    IO (Std.HashMap Name ConstantInfo × Array TheoremVal) := do
+  let mut others := #[]
+  let mut rest : Std.HashMap Name ConstantInfo := {}
+  for (n, c) in full.constants.map₁ do
+    if let some prev := base.constants.map₁[n]? then
+      unless c == prev do
+        let (.thmInfo t, .thmInfo u) := (c, prev)
+          | throw <| IO.userError s!"Changed declaration {n}"
+        unless t.toConstantVal == u.toConstantVal && t.all == u.all do
+          throw <| IO.userError s!"Changed theorem {n}"
+        others := others.push t
+    else
+      rest := rest.insert n c
+  unless rest.size + base.constants.map₁.size == full.constants.map₁.size do
+    throw <| IO.userError "Incomplete partition"
+  return (rest, others)
+
+-- Lean.AddDecl exports hidden bodies as signatures. Lean.Environment
+-- also merges different proofs of the same generated theorem.
+private def matchesImport (visible original : ConstantInfo) : Bool :=
+  visible == original || (visible.toConstantVal == original.toConstantVal &&
+    match visible, original with
+    | .axiomInfo sig, .defnInfo d => sig.isUnsafe == (d.safety != .safe)
+    | .axiomInfo sig, .thmInfo _ => !sig.isUnsafe
+    | .axiomInfo sig, .opaqueInfo o => sig.isUnsafe == o.isUnsafe
+    | .thmInfo t, .thmInfo u => t.all == u.all
+    | _, _ => false)
+
+private def checkBoundary (before base : Environment) : IO Unit := do
+  let some data := base.header.moduleData.back? | throw <| IO.userError "Empty base"
+  unless base.header.moduleNames.back? == some boundary && data.isModule &&
+      data.imports.map (·.module) == #[`Init, `Init, parent] &&
+      data.constNames == #[pivot] && data.constants.size == 1 do
+    throw <| IO.userError "Unexpected module boundary"
+  let (newDecls, others) ← additions before base
+  unless others.isEmpty do throw <| IO.userError "Unexpected duplicate in boundary"
+  let proof := data.constants[0]!
+  unless proof.isTheorem && proof.name == pivot && newDecls.size == 1 &&
+      newDecls[pivot]? == some proof do
+    throw <| IO.userError "Missing private proof"
+  let deps ← importModules data.imports {} (level := .exported)
+  if deps.contains pivot then throw <| IO.userError "Theorem already in scope"
+  -- Match every public signature against the corresponding private declaration.
+  for (n, c) in deps.constants.map₁ do
+    let some d := before.constants.map₁[n]? | throw <| IO.userError s!"Missing {n}"
+    unless matchesImport c d do
+      throw <| IO.userError s!"Interface mismatch at {n}"
+    if let .thmInfo t := c then
+      if c != d then checkProof before t
+  report s!"Matched {deps.constants.map₁.size} public declarations."
+  let checked ← deps.toKernelEnv.replay newDecls
+  unless checked.find? pivot == some proof do throw <| IO.userError "Proof mismatch"
+  report s!"Checked {pivot} with the original imports."
+
+def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  let parents : Array Import := #[{module := parent}]
+  let (_, prior) ← (importModulesCore parents).run
+  let imports : Array Import := #[{module := boundary}]
+  let (_, state) ← (importModulesCore imports).run prior
+  let base ← finalizeImport state imports {} 0 false false
+  match args with
+  | ["boundary"] => checkBoundary (← finalizeImport prior parents {} 0 false false) base
+  | _ => throw <| IO.userError "Expected boundary"

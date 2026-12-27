@@ -67,10 +67,19 @@ Lean と両方の manifest の固定リビジョンを共有し、Lake のパス
 
 上流の検査器で数えるのは独立命題を含む二つの証明から到達する宣言である。書き出した宣言の数には組み込み定数や帰納型に付随する宣言も入る。書き出しの起点となる定理は `S3xS3.exists_k_trivial` 一つである。今回の書き出しは167,415宣言。`lean4lean` は定義30,687、定理131,267、不透明定数64、公理3、帰納型のブロック1,748、商の宣言1の合計163,770件を検査した。構成子と再帰子は帰納型の検査に含む。
 
-同じデータを `bash scripts/cloud.sh core env leanchecker --from-export .lake/check-export/proof.jsonl` に一括で渡す追加実験は、16 GiB の環境ではメモリ上限で停止した。`finish` で実行する各モジュールの `leanchecker` と上記の `lean4lean` はこの環境で成功した。
+同じデータに対する `bash scripts/cloud.sh core env leanchecker --from-export .lake/check-export/proof.jsonl` と、`Final` の依存全体をまとめて読む `bash scripts/cloud.sh bridge env leanchecker --fresh -v Final` は、16 GiB の環境ではメモリ上限で停止した。`finish` の各モジュールの `leanchecker` と、書き出したデータに対する `lean4lean` はこの環境で成功した。
+
+## 標準カーネルでの分割検査
+
+一括検査で計算が重くなる箇所に、上流の `CliffordBoundaryBott.exists_connecting_sphere` がある。この定理だけを含む `CliffordBoundarySpinorLift` は、`CliffordBoundarySpinorFiber` を通常の `public import` で読む。同じ証明項を検査しても、非公開の定義の本体も読み込んだ環境と元の公開範囲とでは計算量に大きな差がある。
+
+`finish` の後の追加検査を [check-staged.sh](scripts/check-staged.sh) にまとめた。固定版の [Lean.Replay](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Replay.lean) と [Lean のモジュール機構](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/AddDecl.lean) を使う。
+
+1. `leanchecker --fresh` で `CliffordBoundarySpinorFiber` の非公開の宣言と依存先を含めて空の環境から再検査する。
+2. [staged-replay.lean.in](scripts/staged-replay.lean.in) は、元の公開範囲で読んだ380,444宣言を前項の環境と照合する。Lean が本体を非公開にした場合は、名前・型・宇宙パラメータと安全性の対応を調べる。同名同型の自動生成定理の証明項が異なる場合には両方を検査する。上記の定理だけが新たに加わることを確認し、非公開のファイルにある証明項をそのまま元の公開範囲で `Kernel.Environment.replay` に渡す。検査後の宣言と元の宣言を証明項ごと比較する。
 
 ## Linux のメモリマッピング上限
 
 この固定版の Lean は非公開宣言まで含む import で、一モジュールにつき最大五つのファイルをマップする。上限 `vm.max_map_count=65530` の環境では、`Final` の検査中に `mmap` が失敗し、存在する `.olean.private` の読み取りエラーになることがある。
 
-上限が 80000 未満の Linux では、Bridge の `leanchecker` で最後の対象が `Final` の場合、`lean --stdin` の場合、上の追加検査で `Final` を書き出す場合に、[lean_oleans.py](scripts/lean_oleans.py) が `Wikipedia` の元の `.olean`、`.olean.server`、`.olean.private` 全てに一時リンクを作る。Lean の [Environment.lean](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Environment.lean) の `readIRPartsOfMod` が許すとおり、同ライブラリの実行コード用の `.ir.sig` と `.ir` をこの検索先に置かない。カーネルの全宣言と非公開の証明項は元のファイルから読む。検査の引数、標準入力、終了コードをそのまま渡す。ビルド時は Lake の通常のパスを使う。システム設定の変更は不要。
+上限が 80000 未満の Linux では、Bridge の `leanchecker` で最後の対象が `Final` の場合、`lean --stdin` の場合、上の追加検査で `Final` を書き出す場合と分割検査で `lean --run` を呼ぶ場合に、[lean_oleans.py](scripts/lean_oleans.py) が `Wikipedia` の元の `.olean`、`.olean.server`、`.olean.private` 全てに一時リンクを作る。Lean の [Environment.lean](https://github.com/leanprover/lean4/blob/470d5ce1400764999581fd26d5d72b00d990b0f4/src/Lean/Environment.lean) の `readIRPartsOfMod` が許すとおり、同ライブラリの実行コード用の `.ir.sig` と `.ir` をこの検索先に置かない。カーネルの全宣言と非公開の証明項は元のファイルから読む。検査の引数、標準入力、終了コードをそのまま渡す。ビルド時は Lake の通常のパスを使う。システム設定の変更は不要。
